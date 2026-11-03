@@ -519,8 +519,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1920,
-        96
+        1904,
+        -112
       ],
       "id": "13453b16-7e74-4c66-b7f3-b9707f253bbd",
       "name": "Get Image Vault DUMMY",
@@ -544,8 +544,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        1920,
-        -144
+        1904,
+        96
       ],
       "id": "dc921ebb-7fce-4753-86b8-dadf37c8b31f",
       "name": "Get Image Vault",
@@ -628,7 +628,7 @@
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        3392,
+        3456,
         80
       ],
       "id": "aac51b1e-acff-4520-b802-61c81fadd65c",
@@ -813,7 +813,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let data = [];\nlet media = [];\nfor (const item of $('Aggregate').first().json.data) {\n  media.push(item.media_url);\n}\nfor (const item of $('Media Data').first().json.generated_content.platform_content) {\n  \n  data.push({\n    type: item.platform,\n    title: item.title,\n    caption: item.caption,\n    tags: item.hashtags,\n    media_url: media\n  });\n}\n\nlet history = {\n  \"strategy_history\": {\n    \"previous_strategies\": []\n  },\n  \"content_history\": {\n    \"published_content\": []\n  },\n  \"opportunity_history\": {\n    \"previous_opportunities\": []\n  },\n  \"research_history\": {\n    \"previous_research\": []\n  }\n}\n\nreturn {\n  data:data,\n  history: history\n}"
+        "jsCode": "let data = [];\nlet media = [];\nfor (const item of $('Aggregate').first().json.data) {\n  media.push(item.media_url);\n}\nfor (const item of $('Media Data').first().json.generated_content.platform_content) {\n  \n  data.push({\n    type: item.platform,\n    title: item.title,\n    caption: item.caption,\n    tags: item.hashtags,\n    media_url: media\n  });\n}\nlet strategyHistory = $('Prepare Data').first().json.selected_strategy;\nlet content = $('Media Data').first().json.generated_content.platform_content;\nlet contentHistory = [];\nfor (const item of content) {\n  contentHistory.push({\n    title: item.title,\n    content_job: strategyHistory.content_job,\n    customer_journey_stage: strategyHistory.customer_journey_stage,\n    target_audience: strategyHistory.target_audience,\n    primary_topic: $('Research Data').first().json.data.social_research.research_queries,\n    platform: item.platform,\n    caption: item.caption,\n    hashtag: item.hashtags\n  });\n}\nlet history = {\n  \"strategy_history\": {\n    \"previous_strategies\": [\n      strategyHistory\n    ]\n  },\n  \"content_history\": {\n    \"published_content\": contentHistory\n  },\n  \"opportunity_history\": {\n    \"previous_opportunities\": [\n      {\n        content_opportunity: $('Opportunity Data').first().json.data.opportunity.content_opportunity\n      }\n    ]\n  },\n  \"research_history\": {\n    \"previous_research\": [\n      {\n        research_topic: $('Research Data').first().json.data.social_research.research_queries,\n        content_opportunity: $('Opportunity Data').first().json.data.opportunity.content_opportunity,\n        content_job: strategyHistory.content_job,\n        customer_journey_stage: strategyHistory.customer_journey_stage,\n        content_type: strategyHistory.content_type,\n        research_findings: $('Research Data').first().json.data.social_research.research_findings,\n        audience_questions_and_concerns: $('Research Data').first().json.data.social_research.audience_questions_and_concerns,\n        relevant_terminology: $('Research Data').first().json.data.social_research.relevant_terminology,\n        research_limitations: $('Research Data').first().json.data.social_research.research_limitations\n      }\n    ]\n  }\n}\n\nreturn {\n  data:data,\n  history: history\n}"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -850,7 +850,15 @@
             },
             {
               "name": "data",
-              "value": "={{ $json.data }}"
+              "value": "={{ $('Code in JavaScript1').item.json.data }}"
+            },
+            {
+              "name": "history",
+              "value": "={{ $('Code in JavaScript1').item.json.history }}"
+            },
+            {
+              "name": "identifier",
+              "value": "={{ $('Prepare Data').item.json.identifier }}"
             }
           ]
         },
@@ -859,7 +867,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        4448,
+        4464,
         -176
       ],
       "id": "a7a88a3b-8c06-4527-a7b4-6a330c20ae00",
@@ -1091,7 +1099,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        4240,
+        4256,
         -176
       ],
       "id": "554b066d-4378-479a-a8a2-9ec34cdf8d20",
@@ -1311,7 +1319,7 @@
       "main": [
         [
           {
-            "node": "Get Image Vault DUMMY",
+            "node": "Get Image Vault",
             "type": "main",
             "index": 0
           }
@@ -1320,13 +1328,7 @@
     },
     "Get Image Vault DUMMY": {
       "main": [
-        [
-          {
-            "node": "Parsed Image Vault",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Parsed Image Vault": {
@@ -1364,7 +1366,13 @@
     },
     "Get Image Vault": {
       "main": [
-        []
+        [
+          {
+            "node": "Parsed Image Vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Media Data": {
@@ -1550,6 +1558,22 @@
           }
         ]
       ]
+    },
+    "HTTP Request5": {
+      "main": [
+        []
+      ]
+    },
+    "Delete row(s)2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1561,7 +1585,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "49baeeda-e1a0-4201-b264-c2a7220ce476",
+  "versionId": "d40977bf-979d-46a5-8aab-83925a1db02f",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

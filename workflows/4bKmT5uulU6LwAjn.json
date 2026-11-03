@@ -234,8 +234,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -992,
-        32
+        -960,
+        -128
       ],
       "id": "7706eade-6e93-4032-98fa-6908cbf642b4",
       "name": "Get website data"
@@ -246,7 +246,7 @@
         "operation": "analyze",
         "modelId": {
           "__rl": true,
-          "value": "=models/{{ $vars.GEMINI_NANO_BANANA }}",
+          "value": "=models/{{ $vars.GEMINI_FLASH_LATEST }}",
           "mode": "id"
         },
         "text": "=Analyze the input images with great detail and precision. Describe the image directly as response without introduction text in plain text format.",
@@ -427,7 +427,7 @@
             {
               "id": "402d2461-05c3-4cbb-bb46-aa6274b86025",
               "name": "website",
-              "value": "={{ $('Get website data').item.json.data }}",
+              "value": "={{ $json.toJsonString() }}",
               "type": "object"
             }
           ]
@@ -511,6 +511,29 @@
       ],
       "id": "1bcebda1-7ca3-4fea-8a8d-ef82f62c4a36",
       "name": "Get token"
+    },
+    {
+      "parameters": {
+        "url": "={{ $vars.SAAS_API }}api/v3/onboarding/{{ $('Prepare Data').item.json.license }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Prepare Data').item.json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -960,
+        32
+      ],
+      "id": "703058fd-5c4d-4637-a7c0-c526e73a16ac",
+      "name": "Get Website Data"
     }
   ],
   "connections": {
@@ -563,7 +586,7 @@
       "main": [
         [
           {
-            "node": "Get website data",
+            "node": "Get Website Data",
             "type": "main",
             "index": 0
           }
@@ -579,13 +602,7 @@
     },
     "Get website data": {
       "main": [
-        [
-          {
-            "node": "Prepare Payload",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Analyze an image": {
@@ -671,6 +688,17 @@
           }
         ]
       ]
+    },
+    "Get Website Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -678,10 +706,11 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "saveDataSuccessExecution": "all"
   },
   "triggerCount": 1,
-  "versionId": "a91f1534-cac7-4920-8a9c-d8db524b9e7b",
+  "versionId": "df4b0953-0768-442b-8df9-21a33300d02c",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

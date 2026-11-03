@@ -1211,7 +1211,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $('Prepare Data').item.json.domain }}api/synergizeflow/v2/submit-blog-faq/",
+        "url": "={{ $('Prepare Data').item.json.domain }}api/synergizeflow/v2/submit-blog-faq",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1878,7 +1878,7 @@
     "executionTimeout": 600
   },
   "triggerCount": 1,
-  "versionId": "86ded75f-08e2-4f55-8350-0e7f2194cdf8",
+  "versionId": "cb42e5ef-555c-49d6-83ad-a55337c60d01",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

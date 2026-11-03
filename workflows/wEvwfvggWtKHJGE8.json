@@ -278,7 +278,11 @@
         -48
       ],
       "id": "3adee962-ba56-4389-9c13-7f6c31380a65",
-      "name": "HTTP Request"
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -327,6 +331,18 @@
       ],
       "id": "80614498-52cd-4505-bcee-f039f2a19bfc",
       "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        208
+      ],
+      "id": "24221cda-7e1a-4399-b3cd-a2a225cb4d54",
+      "name": "Wait",
+      "webhookId": "71309442-f8a5-40e4-a69a-a2ecbf010b68"
     }
   ],
   "connections": {
@@ -411,6 +427,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -435,6 +458,17 @@
           }
         ]
       ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -445,7 +479,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "a8f96c49-d467-4bf2-9e82-ff899aeb9605",
+  "versionId": "f8fdadfe-23c4-46f6-8626-df48260de0b9",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

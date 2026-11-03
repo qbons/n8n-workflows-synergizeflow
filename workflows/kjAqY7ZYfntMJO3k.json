@@ -189,7 +189,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1168,
+        1120,
         -160
       ],
       "id": "d9813d84-935c-4260-8565-7c29336fcbf6",
@@ -211,11 +211,8 @@
     },
     {
       "parameters": {
-        "operation": "blur",
-        "blur": 0,
-        "sigma": 0,
+        "operation": "rotate",
         "options": {
-          "destinationKey": "data",
           "format": "jpeg"
         }
       },
@@ -358,7 +355,7 @@
     "availableInMCP": false
   },
   "triggerCount": 0,
-  "versionId": "3c6be798-9ab0-4c5f-8fa8-601423efe404",
+  "versionId": "c678c590-f736-479e-9d9e-27d2cd166226",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",
