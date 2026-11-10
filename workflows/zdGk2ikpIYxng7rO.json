@@ -85,8 +85,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -736,
-        160
+        -784,
+        240
       ],
       "id": "f00c29cd-d8e8-40f7-8ea3-45d40c3565fe",
       "name": "Check if license is valid",
@@ -103,7 +103,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -1520,
+        -1712,
         256
       ],
       "id": "0de0f442-b055-4b56-bf50-29813acced5c",
@@ -165,7 +165,7 @@
       "type": "n8n-nodes-base.executionData",
       "typeVersion": 1.1,
       "position": [
-        -1296,
+        -1488,
         352
       ],
       "id": "df5d5476-891a-4f0c-8373-09befce6a583",
@@ -193,7 +193,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        -1296,
+        -1488,
         160
       ],
       "id": "40cefb24-5d2c-4733-8ba2-9a47bd282767",
@@ -292,6 +292,12 @@
               "name": "selected_strategy",
               "value": "={{ $('Webhook').item.json.body.selected_strategy }}",
               "type": "object"
+            },
+            {
+              "id": "6a11a6f5-ece9-4683-ae8e-7df709fd65de",
+              "name": "engine_type",
+              "value": "={{ $('Webhook').item.json.body.engine_type }}",
+              "type": "string"
             }
           ]
         },
@@ -300,7 +306,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1072,
+        -1264,
         160
       ],
       "id": "89a68892-3ef0-4f47-8b88-78ce261cf871",
@@ -427,7 +433,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1440,
+        1408,
         -80
       ],
       "id": "1cc01c86-1203-444e-9b01-e17f6ee53362",
@@ -440,7 +446,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1840,
+        1968,
         -80
       ],
       "id": "ca83564f-b750-4f98-b5da-b2a03a20c122",
@@ -472,8 +478,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1632,
-        -80
+        1744,
+        32
       ],
       "id": "e0f48947-860f-489a-b85a-246a1c6fe3fa",
       "name": "Get Related Posts"
@@ -503,7 +509,7 @@
       "type": "@n8n/n8n-nodes-langchain.googleGemini",
       "typeVersion": 1.2,
       "position": [
-        2080,
+        2144,
         -80
       ],
       "id": "22aa2fef-448d-4b4b-bbdf-d5f53807ab7a",
@@ -894,7 +900,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5744,
+        5472,
         96
       ],
       "id": "6ae1a633-19b3-40ac-909e-bc243cf73429",
@@ -932,7 +938,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        6096,
+        5824,
         96
       ],
       "id": "d7f1a58d-50ff-4ccf-ae2b-892c7fcc743c",
@@ -986,7 +992,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        6336,
+        6064,
         96
       ],
       "id": "7259dd8a-f87b-4be6-aebb-38fd32befd3f",
@@ -1046,8 +1052,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6560,
-        96
+        6544,
+        160
       ],
       "id": "49b67637-71da-4652-a8e2-fdf1b9b695b6",
       "name": "Insert data to website",
@@ -1097,8 +1103,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        8256,
-        -224
+        8464,
+        -208
       ],
       "id": "d2b5f682-9c0f-495f-b5ed-617c14e767b1",
       "name": "HTTP Request8",
@@ -1127,7 +1133,7 @@
       "typeVersion": 1,
       "position": [
         7488,
-        -96
+        -128
       ],
       "id": "b1a5d13c-a017-44e4-b848-7747349b2d9d",
       "name": "Message a model4",
@@ -1171,8 +1177,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        8032,
-        -224
+        8256,
+        -208
       ],
       "id": "aff5ef49-7db5-4ee2-b474-ed47e489238f",
       "name": "Send content"
@@ -1185,7 +1191,7 @@
       "typeVersion": 2,
       "position": [
         7808,
-        -176
+        -208
       ],
       "id": "27a4e06c-524f-4404-80f2-33aed7b4501e",
       "name": "Code",
@@ -1250,7 +1256,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        7120,
+        7136,
         -32
       ],
       "id": "e9cf0bbd-a7bf-485e-98bd-908d91625606",
@@ -1295,7 +1301,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        7520,
+        7728,
         96
       ],
       "id": "b1b69320-c9db-46af-9da2-9cdb954e9419",
@@ -1348,7 +1354,7 @@
       "typeVersion": 1.1,
       "position": [
         7760,
-        -384
+        -416
       ],
       "id": "0bf5e493-7972-4cca-8b8b-77cfde1c754b",
       "name": "Wait3",
@@ -1382,7 +1388,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        8464,
+        8672,
         -80
       ],
       "id": "3f08c2db-9dd9-444e-afbb-4a66ffcdf4d5",
@@ -1410,7 +1416,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        8912,
+        9168,
         -96
       ],
       "id": "daeaf212-700d-44c4-b2ca-cec9bdb5a289",
@@ -1423,7 +1429,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        8720,
+        8944,
         -96
       ],
       "id": "c6b8796f-3c30-4f37-a0fe-07c6299ded50",
@@ -1523,11 +1529,512 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        6336,
+        6064,
         320
       ],
       "id": "960d670e-3e47-409c-9494-accfaf475deb",
       "name": "Send Error KIE AI"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.engine_type }}",
+                    "rightValue": "laravel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "907b2f9b-be27-42ee-8fa3-054e4bcebd71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "laravel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf94958-5b02-4af8-9ddd-99b2b0f4605b",
+                    "leftValue": "={{ $json.engine_type }}",
+                    "rightValue": "wordpress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "wordpress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1024,
+        160
+      ],
+      "id": "f6390339-4930-4e7f-bbd8-06c9caeec5b0",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.domain }}api/synergizeflow/v2/validate-license",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-SynergizeFlow-Key",
+              "value": "={{ $json.license }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "license",
+              "value": "={{ $json.license }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -784,
+        48
+      ],
+      "id": "37928148-d129-430d-875a-5687925b7f6e",
+      "name": "Check if license is valid1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data').item.json.domain }}api/synergizeflow/v2/helper-data",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-SynergizeFlow-Key",
+              "value": "={{ $('Prepare Data').item.json.license }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "license",
+              "value": "={{ $('Prepare Data').item.json.license }}"
+            },
+            {
+              "name": "type",
+              "value": "get_related_posts"
+            },
+            {
+              "name": "category",
+              "value": "={{ $('Prepare Data').item.json.categories }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1744,
+        -176
+      ],
+      "id": "75cd8a49-1cee-4b51-a708-aba53ec24f5f",
+      "name": "Get Related Posts1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "laravel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "907b2f9b-be27-42ee-8fa3-054e4bcebd71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "laravel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf94958-5b02-4af8-9ddd-99b2b0f4605b",
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "wordpress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "wordpress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1552,
+        -80
+      ],
+      "id": "6672e735-bd1c-4329-aa9c-fe06fa9f6e1b",
+      "name": "Switch5"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "laravel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "907b2f9b-be27-42ee-8fa3-054e4bcebd71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "laravel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf94958-5b02-4af8-9ddd-99b2b0f4605b",
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "wordpress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "wordpress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        6320,
+        32
+      ],
+      "id": "547db8ac-993e-4b65-a6d5-07f09fbd7369",
+      "name": "Switch6"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data').item.json.domain }}api/synergizeflow/v2/insert-blog",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-SynergizeFlow-Key",
+              "value": "={{ $('Prepare Data').item.json.license }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "license",
+              "value": "={{ $('Prepare Data').item.json.license }}"
+            },
+            {
+              "name": "category_id",
+              "value": "={{ $('Prepare Data').item.json.categories[0] }}"
+            },
+            {
+              "name": "author_id",
+              "value": "={{ $('Prepare Data').item.json.author }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ $('Prepare Data').item.json.post_status }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "content",
+              "value": "={{ $json.content }}"
+            },
+            {
+              "name": "excerpt",
+              "value": "={{ $json.excerpt }}"
+            },
+            {
+              "name": "image",
+              "value": "={{ $json.image }}"
+            },
+            {
+              "name": "keyword",
+              "value": "={{ $json.keyword }}"
+            },
+            {
+              "name": "provider",
+              "value": "={{ $('Prepare Data').item.json.seo_provider }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6544,
+        -16
+      ],
+      "id": "4bed6399-6c2a-4562-8301-d6fbc9b93a7e",
+      "name": "Insert data to website1",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data').item.json.domain }}api/synergizeflow/v2/submit-blog-faq",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-SynergizeFlow-Key",
+              "value": "={{ $('Prepare Data').item.json.license }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "faq",
+              "value": "={{ $json.data.faq_display }}"
+            },
+            {
+              "name": "schema",
+              "value": "={{ $json.data.faq_schema }}"
+            },
+            {
+              "name": "blog_id",
+              "value": "={{ $('Insert data to website1').item.json.data.blog_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        8256,
+        -336
+      ],
+      "id": "b31ea21c-29c5-47e8-954f-1ec9d408c902",
+      "name": "Send content1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "laravel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "907b2f9b-be27-42ee-8fa3-054e4bcebd71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "laravel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf94958-5b02-4af8-9ddd-99b2b0f4605b",
+                    "leftValue": "={{ $('Webhook').item.json.body.engine_type }}",
+                    "rightValue": "wordpress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "wordpress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        8016,
+        -256
+      ],
+      "id": "7c6351a6-817b-4f11-8bb0-b3cdcd8eed64",
+      "name": "Switch7"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data').item.json.webhook }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Prepare Data').item.json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "agent_id",
+              "value": "={{ $('Prepare Data').item.json.agent_id }}"
+            },
+            {
+              "name": "status",
+              "value": "={{ $('Insert data to website1').item.json.status }}"
+            },
+            {
+              "name": "data",
+              "value": "={{ $('Insert data to website1').item.json.data }}"
+            },
+            {
+              "name": "faq_display",
+              "value": "={{ $('Code').item.json.data.faq_display }}"
+            },
+            {
+              "name": "history",
+              "value": "={{ $('History Data').item.json }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        8464,
+        -336
+      ],
+      "id": "200a5d92-115c-4385-be09-a2b68ec8a108",
+      "name": "HTTP Request9",
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -1598,7 +2105,7 @@
       "main": [
         [
           {
-            "node": "Check if license is valid",
+            "node": "Switch4",
             "type": "main",
             "index": 0
           }
@@ -1664,7 +2171,7 @@
       "main": [
         [
           {
-            "node": "Get Related Posts",
+            "node": "Switch5",
             "type": "main",
             "index": 0
           }
@@ -1912,7 +2419,7 @@
       "main": [
         [
           {
-            "node": "Insert data to website",
+            "node": "Switch6",
             "type": "main",
             "index": 0
           }
@@ -1967,7 +2474,7 @@
       "main": [
         [
           {
-            "node": "Send content",
+            "node": "Switch7",
             "type": "main",
             "index": 0
           }
@@ -2094,6 +2601,136 @@
           }
         ]
       ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Check if license is valid1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check if license is valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if license is valid1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch5": {
+      "main": [
+        [
+          {
+            "node": "Get Related Posts1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Related Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Related Posts1": {
+      "main": [
+        [
+          {
+            "node": "Content Brief Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch6": {
+      "main": [
+        [
+          {
+            "node": "Insert data to website1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert data to website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert data to website1": {
+      "main": [
+        [
+          {
+            "node": "History Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch7": {
+      "main": [
+        [
+          {
+            "node": "Send content1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send content1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -2105,7 +2742,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "696a622d-9c94-4c31-85a4-03c862336c9f",
+  "versionId": "f5cd5d5e-5f9c-462b-b79d-6a4ab7b968f5",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

@@ -252,6 +252,19 @@
       "parameters": {
         "method": "POST",
         "url": "={{ $vars.SAAS_API }}oauth/token",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "df7b356ab8469e73180a34f316943468.access"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "ce5fe761d797f0712211aee26d2ae52cc51d9d629bf8a3f13e9c7c47c166783c"
+            }
+          ]
+        },
         "sendBody": true,
         "bodyParameters": {
           "parameters": [
@@ -479,7 +492,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "f8fdadfe-23c4-46f6-8626-df48260de0b9",
+  "versionId": "5050516b-082d-4d74-ae24-2f7b33e4b168",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

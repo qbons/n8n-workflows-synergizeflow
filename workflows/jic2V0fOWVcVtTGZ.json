@@ -1,0 +1,159 @@
+{
+  "id": "jic2V0fOWVcVtTGZ",
+  "name": "Update App Token",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "update-app-token",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c0dc9800-b963-482a-8344-386fb7c82a8e",
+      "name": "Webhook",
+      "webhookId": "65fa1556-c7e4-4a63-9ece-63ea47d127df"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "PfoOYF25LG0W8kEN",
+          "mode": "list",
+          "cachedResultName": "Generic",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/PfoOYF25LG0W8kEN"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "type",
+              "keyValue": "app_token"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "value": "={{ $json.token }}",
+            "meta": "={\"expired\":\"{{ $json.expired }}\"}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "meta",
+              "displayName": "meta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "e3036bfb-7bec-40ba-b52e-8c24f8535b85",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d664e5d3-9d55-4975-9b59-08a1df731062",
+              "name": "token",
+              "value": "={{ $json.body.token }}",
+              "type": "string"
+            },
+            {
+              "id": "d24c0de9-b241-43f9-b3e0-5310a15ace21",
+              "name": "expired",
+              "value": "={{ $json.body.expired }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        0
+      ],
+      "id": "8e65e26f-02ad-435a-b61f-3a326613b9e7",
+      "name": "prepare_data"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "prepare_data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare_data": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "triggerCount": 1,
+  "versionId": "d7ac22d1-bbca-4b4d-988e-70a8adc2a592",
+  "owner": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "parentFolderId": "1HETaocQSaH5ta4A",
+  "isArchived": false
+}

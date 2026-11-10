@@ -1754,7 +1754,7 @@
           "parameters": [
             {
               "name": "X-SynergizeFlow-Key",
-              "value": "={{ $json.license }}"
+              "value": "={{ $('Prepare Data').item.json.license }}"
             }
           ]
         },
@@ -2537,7 +2537,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "d01dda77-9c02-441f-ba51-90f621ad2d26",
+  "versionId": "2b16b834-3c67-431a-bb14-3a8e72ef1869",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

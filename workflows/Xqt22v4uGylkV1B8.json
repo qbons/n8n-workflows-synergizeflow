@@ -20,8 +20,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1328,
-        192
+        -1392,
+        256
       ],
       "id": "962bb9b4-c34b-4149-bfdb-23a256b4da98",
       "name": "Check if license is valid",
@@ -38,7 +38,7 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -2000,
+        -2208,
         288
       ],
       "id": "dee14fb8-a533-4fcb-bd60-101af5a41020",
@@ -100,7 +100,7 @@
       "type": "n8n-nodes-base.executionData",
       "typeVersion": 1.1,
       "position": [
-        -1776,
+        -1984,
         384
       ],
       "id": "1c831edf-ceb8-429a-95fb-f69a2bd1b301",
@@ -128,7 +128,7 @@
       "type": "n8n-nodes-base.executeWorkflow",
       "typeVersion": 1.3,
       "position": [
-        -1776,
+        -1984,
         192
       ],
       "id": "e61f2278-88f6-41f7-9222-707e88fefe56",
@@ -239,6 +239,12 @@
               "name": "media_id",
               "value": "={{ $('Webhook').item.json.body.agent_id }}_{{ $('Webhook').item.json.body.identifier }}",
               "type": "string"
+            },
+            {
+              "id": "0cd609a1-3ebc-4740-be39-7e67df8dde65",
+              "name": "engine_type",
+              "value": "={{ $('Webhook').item.json.body.engine_type }}",
+              "type": "string"
             }
           ]
         },
@@ -247,7 +253,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1552,
+        -1760,
         192
       ],
       "id": "539f1baf-7a62-4609-9650-ff7a642150ad",
@@ -1146,6 +1152,106 @@
       ],
       "id": "32af7cb8-142b-4d59-9123-af5704bbeae1",
       "name": "Send Error KIE AI"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.engine_type }}",
+                    "rightValue": "laravel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "907b2f9b-be27-42ee-8fa3-054e4bcebd71"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "laravel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "edf94958-5b02-4af8-9ddd-99b2b0f4605b",
+                    "leftValue": "={{ $json.engine_type }}",
+                    "rightValue": "wordpress",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "wordpress"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1600,
+        192
+      ],
+      "id": "269b2e38-be28-4987-8d3c-f70bc3d4b5cc",
+      "name": "Switch4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.domain }}api/synergizeflow/v2/validate-license",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-SynergizeFlow-Key",
+              "value": "={{ $json.license }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "license",
+              "value": "={{ $json.license }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1392,
+        96
+      ],
+      "id": "3a187a7c-e588-417b-976c-f1d85f4f6615",
+      "name": "Check if license is valid1",
+      "onError": "continueErrorOutput"
     }
   ],
   "connections": {
@@ -1198,7 +1304,7 @@
       "main": [
         [
           {
-            "node": "Check if license is valid",
+            "node": "Switch4",
             "type": "main",
             "index": 0
           }
@@ -1574,6 +1680,42 @@
           }
         ]
       ]
+    },
+    "Switch4": {
+      "main": [
+        [
+          {
+            "node": "Check if license is valid1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check if license is valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if license is valid1": {
+      "main": [
+        [
+          {
+            "node": "Delete row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -1585,7 +1727,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "d40977bf-979d-46a5-8aab-83925a1db02f",
+  "versionId": "1e9dcb18-02a8-4d6f-8e08-d37d81d99c4f",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",
