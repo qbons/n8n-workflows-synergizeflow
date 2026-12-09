@@ -1,0 +1,15 @@
+{
+  "id": "MtB6JVzQb7cZzFwO",
+  "name": "Nestora Header Auth MCP",
+  "type": "httpHeaderAuth",
+  "data": {
+    "name": "",
+    "value": ""
+  },
+  "ownedBy": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "isGlobal": false
+}

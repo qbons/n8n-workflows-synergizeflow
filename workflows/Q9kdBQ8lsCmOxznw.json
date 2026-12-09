@@ -1,0 +1,1926 @@
+{
+  "id": "Q9kdBQ8lsCmOxznw",
+  "name": "Explainer Agent - Process Video v3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v3/explainer-agent/process-video",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -240,
+        16
+      ],
+      "id": "323e5b2d-674d-4fb0-b1f3-068c05afd7e8",
+      "name": "Webhook",
+      "webhookId": "f9af4358-a4db-4e05-9fa8-702c85b8fe3f"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CfFTrHyw35Q6kVn5",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CfFTrHyw35Q6kVn5",
+          "cachedResultName": "SynergizeFlow.v2 — Get App Token"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        0
+      ],
+      "id": "60216c84-ff0c-4faa-a52d-9a2f291c25d9",
+      "name": "Get token"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "qfmVsw36Fb7dBFwE",
+          "mode": "list",
+          "cachedResultName": "Explainer Agent Data",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/qfmVsw36Fb7dBFwE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "agent_id",
+              "keyValue": "={{ $('Webhook').item.json.body.id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "afbc8abe-a9f5-4fca-a9ab-3e615ee9de1d",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Prepare Data').item.json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "video"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        0
+      ],
+      "id": "72284bcd-c178-48b0-8db9-306ad75cfd78",
+      "name": "HTTP Request",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $json.folder }}\nls -a"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        864,
+        -192
+      ],
+      "id": "50aba771-1f30-4886-afe1-a89ee63c992b",
+      "name": "TEMP: View File"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared\nrm -rf {{ $json.folder }}\nmkdir -p {{ $json.folder }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        864,
+        0
+      ],
+      "id": "f3629a91-09bb-491e-b405-f69d4860303b",
+      "name": "Cleanup and create folder"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.voice.use_voice }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "fc615765-f9ac-4846-b0f9-e67c51acb966"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "49df9c34-022f-48c2-b479-76b3ed4a0ec7",
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.voice.use_voice }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "use_voice"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "a77d90ef-2318-4e40-973b-48d59bbc7275",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Prepare Data').first().json.data.audio.voice.scenes"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2128,
+        96
+      ],
+      "id": "dc84ee56-2373-420d-bec1-f4dc09f77ef5",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2336,
+        96
+      ],
+      "id": "95682bcb-d8f4-4558-bbac-b635549f1fb0",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://texttospeech.googleapis.com/v1/text:synthesize",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": {\n    \"prompt\": {{ $('Prepare Data').item.json.data.audio.voice.style.toJsonString() }},\n    \"text\": {{ $('Scene Data').item.json.script.toJsonString() }}\n  },\n  \"voice\": {\n    \"languageCode\":{{ $('Prepare Data').item.json.data.language.toJsonString() }} ,\n    \"name\": {{ $('Prepare Data').item.json.data.audio.voice.model.toJsonString() }},\n    \"model_name\": \"{{$vars.GEMINI_FLASH_TEXT}}-tts\"\n  },\n  \"audioConfig\": {\n    \"audioEncoding\": \"MP3\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2928,
+        192
+      ],
+      "id": "43c76b60-fdee-4ab6-a994-3fd2a21fe3c6",
+      "name": "Text to speech",
+      "credentials": {
+        "googleApi": {
+          "id": "C4Bh0vq2T0s7HIDk",
+          "name": "SF - Vertex API Service Account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3344,
+        384
+      ],
+      "id": "c891240b-dfd2-41d2-817d-230dd099dec0",
+      "name": "Wait",
+      "webhookId": "9c8af43e-8d52-4e6d-aff2-09af7fa8cb3b"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "audioContent",
+        "binaryPropertyName": "voice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3152,
+        176
+      ],
+      "id": "628dac7e-7f5f-42a8-943c-8e5c8e25cf75",
+      "name": "Convert base64 to File",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Raw.mp4",
+        "dataPropertyName": "video",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "7881b010-b817-4ef7-9941-a257c6bada8c",
+      "name": "Insert Video to Disk"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Voice-{{ $('Scene Data').item.json.index }}.mp3",
+        "dataPropertyName": "voice",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3392,
+        160
+      ],
+      "id": "8ce43525-e49a-4df2-ab1c-d6ea75cfc2f6",
+      "name": "Insert Voice to Disk"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca5b28fe-fc75-40f5-8f40-65d58483503b",
+              "name": "subtitle",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4144,
+        320
+      ],
+      "id": "bbd4591b-291e-431e-a162-6753a0c31637",
+      "name": "Speech text"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "subtitle",
+        "binaryPropertyName": "subtitle",
+        "options": {
+          "encoding": "utf8"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        4352,
+        320
+      ],
+      "id": "16b3f91f-4d5a-4c53-8513-3bacc1c4049c",
+      "name": "Convert to File",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "=models/{{$vars.GEMINI_FLASH_LATEST}}",
+          "mode": "id"
+        },
+        "text": "=**SYSTEM DIRECTIVE: RAW DATA OUTPUT MODE**\n\nYou are a specialized audio-to-subtitle parsing engine. Your only function is to convert an audio file into a raw `.ass` subtitle string suitable for programmatic parsing. Your output is consumed directly by an automated system, which will fail if any extraneous characters or formatting are present.\n\n**INPUT:**\nAn audio file will be provided.\n\n**OUTPUT PROTOCOL:**\n1.  Your entire response MUST be a single, raw `.ass` script string.\n2.  There must be absolutely no extraneous characters, whitespace, or newlines before the `[Script Info]` header or after the final `Dialogue` line.\n3.  **CRITICAL:** Do not include Markdown fences. The string ` ``` ` is forbidden in your output. Do not output any explanatory text. The response must be the `.ass` script and nothing else.\n\n**`.ass` SCRIPT REQUIREMENTS:**\n1.  **Header:** The string must begin with the exact `.ass` header block.\n2.  **Events:** After the header, generate a `Dialogue` event for every single word in the audio.\n3.  **Word-by-Word Timing:** Each `Dialogue` line must contain only one word, timed precisely to its start and end in the audio (`h:mm:ss.cs`). Punctuation must be appended to the word it follows.\n\n**EXAMPLE OF THE REQUIRED RAW OUTPUT:**\n[Script Info]\nTitle: Default Aegisub file\nScriptType: v4.00+\nPlayResX: {{ $('Prepare Data').item.json.data.resolution.width == 1080 ? 240 : 480 }}\nPlayResY: {{ $('Prepare Data').item.json.data.resolution.width == 1080 ? 480 : 270 }}\nWrapStyle: 0\nScaledBorderAndShadow: yes\nYCbCr Matrix: None\n\n\n[Aegisub Advanced SSA/ASS Style V4+]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Arial,28,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:00.30,0:00:00.55,Default,,0,0,0,,Stop\nDialogue: 0,0:00:00.55,0:00:01.05,Default,,0,0,0,,searching\nDialogue: 0,0:00:01.05,0:00:01.30,Default,,0,0,0,,for\n\nExecute this directive. Failure to adhere to the raw output protocol will result in system error.",
+        "inputType": "binary",
+        "binaryPropertyName": "voice",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        3936,
+        320
+      ],
+      "id": "974a53ba-0781-4ece-8a13-80c19acb8ad2",
+      "name": "Analyze audio",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aLrGZCRV8oKLBNjE",
+          "name": "SF - Gemini API Account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.voice.subtitle }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "fc615765-f9ac-4846-b0f9-e67c51acb966"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_subtitle"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "49df9c34-022f-48c2-b479-76b3ed4a0ec7",
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.voice.subtitle }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "use_subtitle"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        3616,
+        160
+      ],
+      "id": "8a6da77d-bea2-4d83-8790-475a957376d8",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Subtitle-{{ $('Scene Data').item.json.index }}.ass",
+        "dataPropertyName": "subtitle",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4624,
+        304
+      ],
+      "id": "1f23ab24-48b3-4206-967a-798af2c736c1",
+      "name": "Insert Subtitle to Disk"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Converts seconds (e.g., 100 or 100.5) into \"HH:MM:SS\" or \"HH:MM:SS.mmm\"\n */\nfunction formatSeconds(totalSeconds) {\n  const hrs = Math.floor(totalSeconds / 3600);\n  const mins = Math.floor((totalSeconds % 3600) / 60);\n  const secs = Math.floor(totalSeconds % 60);\n  const ms = Math.round((totalSeconds % 1) * 1000);\n\n  const pad = (n, width = 2) => String(n).padStart(width, '0');\n  const time = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;\n\n  return ms > 0 ? `${time}.${pad(ms, 3)}` : time;\n}\n\n/**\n * Normalizes a single segment object or an array of segments\n */\nfunction normalizeSegment(item) {\n  const start = Number(item.start) || 0;\n  const end = Number(item.end) || 0;\n  const duration = item.duration ?? Math.max(0, end - start);\n  const folder = $('Prepare Data').first().json.folder;\n  const input = folder+'-Raw.mp4';\n\n  return {\n    ...item,\n    start,\n    end,\n    duration,\n    startTime: formatSeconds(start), // 100 -> \"00:01:40\"\n    endTime: formatSeconds(end),     // 115 -> \"00:01:55\"\n    ffmpegCmd: `ffmpeg -hide_banner -loglevel error -ss ${formatSeconds(start)} -to ${formatSeconds(end)} -i ${input} -c copy ${folder}-Clip-${item.index}.mp4`\n  };\n}\n\nlet data = normalizeSegment({\n  index: $input.first().json.sceneIndex,\n  start: $input.first().json.startTime,\n  end: $input.first().json.endTime,\n  duration: $input.first().json.duration,\n  script: $input.first().json.voiceoverScript\n});\nreturn data;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2544,
+        192
+      ],
+      "id": "0edbb49a-fda4-4ece-bdc9-b1691566fec4",
+      "name": "Scene Data"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $('Prepare Data').item.json.folder }}\nrm -f {{ $('Prepare Data').item.json.folder }}-Clip-{{ $json.index }}.mp4\n{{ $json.ffmpegCmd }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2720,
+        192
+      ],
+      "id": "2acaedae-16cb-4571-a777-8c66b9a91cc9",
+      "name": "Cut Video"
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Final-Video.mp4",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        -272
+      ],
+      "id": "e761901e-1ba0-422b-8382-566422d8fa14",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $('Prepare Data').item.json.folder }}\nrm -f {{ $('Prepare Data').item.json.folder }}-Final-{{ $('Scene Data').item.json.index }}.mp4\nffmpeg -hide_banner -loglevel error \\\n       -i {{ $('Prepare Data').item.json.folder }}-Clip-{{ $('Scene Data').item.json.index }}.mp4 \\\n       -i {{ $('Prepare Data').item.json.folder }}-Voice-{{ $('Scene Data').item.json.index }}.mp3 \\\n       -filter_complex \"[0:v]fps=30,setpts=PTS-STARTPTS,reverse,trim=start_frame=2,reverse,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop=-1,ass={{ $('Prepare Data').item.json.folder }}-Subtitle-{{ $('Scene Data').item.json.index }}.ass[v]\" \\\n       -map \"[v]\" -map 1:a \\\n       -c:v libx264 -crf 18 -preset fast -pix_fmt yuv420p \\\n       -c:a aac -b:a 192k \\\n       -shortest \\\n       {{ $('Prepare Data').item.json.folder }}-Final-{{ $('Scene Data').item.json.index }}.mp4\nrm -f {{ $('Prepare Data').item.json.folder }}-Clip-{{ $('Scene Data').item.json.index }}.mp4\nrm -f {{ $('Prepare Data').item.json.folder }}-Voice-{{ $('Scene Data').item.json.index }}.mp3\nrm -f {{ $('Prepare Data').item.json.folder }}-Subtitle-{{ $('Scene Data').item.json.index }}.ass"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        4864,
+        304
+      ],
+      "id": "2e5b5bd5-2fec-493b-8207-e57457bcdb65",
+      "name": "Combine Video with Subtitle"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $('Prepare Data').item.json.folder }}\nrm -f {{ $('Prepare Data').item.json.folder }}-Final-{{ $('Scene Data').item.json.index }}.mp4\nffmpeg -hide_banner -loglevel error \\\n       -i {{ $('Prepare Data').item.json.folder }}-Clip-{{ $('Scene Data').item.json.index }}.mp4 \\\n       -i {{ $('Prepare Data').item.json.folder }}-Voice-{{ $('Scene Data').item.json.index }}.mp3 \\\n       -filter_complex \"[0:v]fps=30,setpts=PTS-STARTPTS,reverse,trim=start_frame=2,reverse,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop=-1[v]\" \\\n       -map \"[v]\" -map 1:a \\\n       -c:v libx264 -crf 18 -preset fast -pix_fmt yuv420p \\\n       -c:a aac -b:a 192k \\\n       -shortest \\\n       {{ $('Prepare Data').item.json.folder }}-Final-{{ $('Scene Data').item.json.index }}.mp4\nrm -f {{ $('Prepare Data').item.json.folder }}-Clip-{{ $('Scene Data').item.json.index }}.mp4\nrm -f {{ $('Prepare Data').item.json.folder }}-Voice-{{ $('Scene Data').item.json.index }}.mp3"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        4864,
+        144
+      ],
+      "id": "e0152d14-8c42-4275-a810-f586f1b70694",
+      "name": "Combine Cuted Video no Subtitle"
+    },
+    {
+      "parameters": {
+        "jsCode": "const folder = $('Prepare Data').first().json.folder;\nreturn {\n  clip: folder+'-Final-'+$('Scene Data').first().json.index+'.mp4'\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5136,
+        352
+      ],
+      "id": "8ab9fc3d-6c2b-4083-9388-f2d3a4d473fe",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "function buildConcatCommand(folder, totalClips, outputFile = `${folder}-Combined.mp4`) {\n  const listFile = `${folder}-concat-list.txt`;\n\n  // Generate: \"file 'explainerAgentResult-111-Final-1.mp4'\" ...\n  const fileEntries = Array.from({ length: totalClips }, (_, i) => {\n    return `\"file '${folder}-Final-${i + 1}.mp4'\"`;\n  }).join(' ');\n\n  // Creates the list file, merges losslessly with -c copy, and removes the temp list\n  return [\n    `printf \"%s\\\\n\" ${fileEntries} > \"${listFile}\"`,\n    `ffmpeg -hide_banner -loglevel error -f concat -safe 0 -i \"${listFile}\" -c copy \"${outputFile}\"`,\n    `rm -f \"${listFile}\"`\n  ].join(' && ');\n}\n\nconst folder = $('Prepare Data').first().json.folder;\nconst filename = folder+'-Raw.mp4';\nconst cmd = buildConcatCommand(folder, $('Prepare Data').first().json.data.audio.voice.scenes.length, filename);\nreturn {\n  command: cmd\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2576,
+        -112
+      ],
+      "id": "af634104-e989-4ddd-82a7-c6a9066d7e7a",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.use_music }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "ebdad84b-cfe5-40f8-8eee-9549000d44e0"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_music"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f68d054f-c7ba-4a72-853b-9f2ed3e9e619",
+                    "leftValue": "={{ $('Prepare Data').item.json.data.audio.use_music }}",
+                    "rightValue": "yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "use_music"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2960,
+        -352
+      ],
+      "id": "3e93a450-f6f0-44ac-8515-242469aa77f6",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  music: $('Prepare Data').first().json.data.audio.music\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3168,
+        -256
+      ],
+      "id": "3cb4c985-6092-4a3f-ab02-25eb1be63591",
+      "name": "Prepare Music Payload"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "tNGxseDEJslVDcay",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/tNGxseDEJslVDcay",
+          "cachedResultName": "SynergizeFlow.v2 — Explainer Agent - Generate Music V3"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        3376,
+        -256
+      ],
+      "id": "920bf231-0827-4240-ac00-e68c54dfef1a",
+      "name": "Create Music"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "binaryPropertyName": "music",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3568,
+        -256
+      ],
+      "id": "f4ab4a7a-4e4d-4c9e-8482-796cd0213b36",
+      "name": "Convert base64 to File1",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Music.mp3",
+        "dataPropertyName": "music",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        3808,
+        -272
+      ],
+      "id": "6694e214-1d11-4b17-a23a-1fa2eef9a0d1",
+      "name": "Insert Music to Disk"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $('Prepare Data').item.json.folder }}\nrm -f {{ $('Prepare Data').item.json.folder }}-Raw.mp4\nrm -f {{ $('Prepare Data').item.json.folder }}-concat-list.txt\n{{ $json.command }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        -112
+      ],
+      "id": "17b59936-546b-4b59-9719-d959139052ac",
+      "name": "Combine Clip"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared/{{ $('Prepare Data').item.json.folder }}\nrm -f {{ $('Prepare Data').item.json.folder }}-Final-Video.mp4\nffmpeg -hide_banner -loglevel error \\\n       -i {{ $('Prepare Data').item.json.folder }}-Raw.mp4 \\\n       -stream_loop -1 -i {{ $('Prepare Data').item.json.folder }}-Music.mp3 \\\n       -filter_complex \"[0:a]aresample=async=1,apad[vo];[1:a]volume=0.3[bg];[vo][bg]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]\" \\\n       -map 0:v -map \"[a]\" \\\n       -c:v copy \\\n       -c:a aac -b:a 192k \\\n       -shortest \\\n       {{ $('Prepare Data').item.json.folder }}-Final-Video.mp4"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        4016,
+        -272
+      ],
+      "id": "04abfd73-1e0b-4324-9909-7c6f66095a71",
+      "name": "Combine Clip1"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileName": "=explainerAgentResult/{{ $('Prepare Data').item.json.folder }}-Final-Video.mp4",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        -368
+      ],
+      "id": "3fd932f2-382c-4766-b639-ec0adb0b59f2",
+      "name": "Upload a file1",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/shared/{{ $('Prepare Data').item.json.folder }}/{{ $('Prepare Data').item.json.folder }}-Raw.mp4",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        -448
+      ],
+      "id": "a0c8cfa6-38bb-4e5b-9f17-58454532f66e",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "command": "=cd ../../shared\nrm -rf {{ $('Prepare Data').item.json.folder }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        5152,
+        -368
+      ],
+      "id": "8adbc400-ad39-4fe2-a559-51a9a85bea1a",
+      "name": "Execute Command",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data').item.json.webhook }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Prepare Data').item.json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "ok"
+            },
+            {
+              "name": "agent_id",
+              "value": "={{ $('Prepare Data').item.json.agent_id }}"
+            },
+            {
+              "name": "video_url",
+              "value": "={{ $json.video_url }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        4912,
+        -368
+      ],
+      "id": "9db9cebd-b1cd-448a-af8a-87038a9c151c",
+      "name": "HTTP Request1",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "qfmVsw36Fb7dBFwE",
+          "mode": "list",
+          "cachedResultName": "Explainer Agent Data",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/qfmVsw36Fb7dBFwE"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "agent_id",
+              "keyValue": "={{ $('Prepare Data').item.json.agent_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        5360,
+        -368
+      ],
+      "id": "15f33435-ed3b-48e2-9720-e4fd6e90d86d",
+      "name": "Delete row(s)"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  video_url: \"https://assets.synergizeflow.com/explainerAgentResult/\"+$('Prepare Data').first().json.folder+\"-Final-Video.mp4\"\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4704,
+        -368
+      ],
+      "id": "d6c75e02-b0d9-4775-b577-03ba156d771e",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "076e6c2f-c5af-421d-a32c-3ea1374e453d",
+              "name": "video_url",
+              "value": "={{ $('Webhook').item.json.body.videoUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "7846d162-9512-4eca-8bd3-79f4f68f050b",
+              "name": "token",
+              "value": "={{ $('Get token').item.json.token }}",
+              "type": "string"
+            },
+            {
+              "id": "0f3c5824-f0fb-4650-80a4-04d44a85b327",
+              "name": "agent_id",
+              "value": "={{ $json.data.parseJson().agent_id }}",
+              "type": "number"
+            },
+            {
+              "id": "e1e6433e-69cd-4df1-9735-00319ca813ac",
+              "name": "domain",
+              "value": "={{ $json.data.parseJson().domain }}",
+              "type": "string"
+            },
+            {
+              "id": "25a0179b-a361-4cb2-89d1-b72ce53f74e7",
+              "name": "license",
+              "value": "={{ $json.data.parseJson().license }}",
+              "type": "string"
+            },
+            {
+              "id": "6523b888-8945-4745-9599-a85e9c3f7c93",
+              "name": "data",
+              "value": "={{ $json.data.parseJson() }}",
+              "type": "object"
+            },
+            {
+              "id": "6562f2ba-e98e-4046-850c-42d0f5c1edba",
+              "name": "folder",
+              "value": "=explainerAgentResult-{{ $json.agent_id }}",
+              "type": "string"
+            },
+            {
+              "id": "03df992e-d1d2-4e1c-8402-d7ffb324bc36",
+              "name": "webhook",
+              "value": "={{ $json.data.parseJson().webhook }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        0
+      ],
+      "id": "939c3382-6bd5-4ff2-9b53-09880bc6c73c",
+      "name": "Prepare Data"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "completed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2266e2b6-33ea-43d1-87e4-631c4f2e66c1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ok"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b5dd179e-3247-4cc9-9033-e0c15482719c",
+                    "leftValue": "={{ $json.body.status }}",
+                    "rightValue": "failed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fail"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        16,
+        16
+      ],
+      "id": "6dcc9976-e82d-4a32-b04f-268cf7775413",
+      "name": "Switch3"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "qfmVsw36Fb7dBFwE",
+          "mode": "list",
+          "cachedResultName": "Explainer Agent Data",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/qfmVsw36Fb7dBFwE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "agent_id",
+              "keyValue": "={{ $('Webhook').item.json.body.id }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        256
+      ],
+      "id": "ea09824b-267b-4aea-b5b3-6ef9d0ff9b0d",
+      "name": "Get row(s)1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "750710b0-4e0b-4a42-8271-5ef874014125",
+              "name": "payload",
+              "value": "={{ $json.data.parseJson().payload }}",
+              "type": "object"
+            },
+            {
+              "id": "5d55608e-ffcf-4f24-a326-812d08140155",
+              "name": "attempt",
+              "value": "={{ $json.data.parseJson().attempt + 1 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        64,
+        256
+      ],
+      "id": "bd8d3363-66b3-42a3-abf7-d01ec398ad91",
+      "name": "Prepare Data1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$vars.N8N_URL}}/webhook/v3/explainer-agent/generate-video",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "CF-Access-Client-Id",
+              "value": "={{ $vars.CF_ID }}"
+            },
+            {
+              "name": "CF-Access-Client-Secret",
+              "value": "={{ $vars.CF_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload.toJsonString() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        208
+      ],
+      "id": "1a8545eb-8e70-4090-8b35-311c03dfe0f3",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileKey": "=explainerAgentResult/{{ $('Prepare Data').item.json.folder }}-Project.tsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        5728,
+        -368
+      ],
+      "id": "067f9083-d786-4dd5-8d7f-e384d0f4bd2c",
+      "name": "Delete Project Code",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileKey": "=explainerAgentResult/{{ $('Prepare Data').item.json.folder }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        5552,
+        -368
+      ],
+      "id": "e5a38210-738f-45f2-b6b3-392e1ef80611",
+      "name": "Delete Raw Video",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileKey": "=explainerAgentResult/{{ $('Prepare Data').item.json.folder }}-Final-Video.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "2f2e4f5e-f070-47f8-8d21-04c41a627422",
+      "name": "Delete Final Video",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileKey": "=explainerAgentResult/explainerAgentResult-{{ $('Webhook').item.json.body.id }}-Project.tsx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        208
+      ],
+      "id": "353e0e61-b0c5-4597-85a7-3e2691a9cb7c",
+      "name": "Delete Project Code1",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileKey": "=explainerAgentResult/explainerAgentResult-{{ $('Webhook').item.json.body.id }}.mp4",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        832,
+        208
+      ],
+      "id": "6665bb86-6cce-4dd3-a25c-964eb3e23445",
+      "name": "Delete Raw Video1",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "75cc4d3c-59d1-4c72-856d-22018e007420",
+              "leftValue": "={{ $json.attempt }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        256
+      ],
+      "id": "1fb95970-e4a9-4a0a-b15d-ba68262532cf",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Prepare Data1').item.json.payload }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "fail"
+            },
+            {
+              "name": "agent_id",
+              "value": "={{ $('Prepare Data1').item.json.payload.agent_id }}"
+            },
+            {
+              "name": "msg",
+              "value": "={{ $('Webhook').item.json.body.error }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        864,
+        416
+      ],
+      "id": "059c74d1-eecd-4205-a0b3-cf4332f37642",
+      "name": "HTTP Request3",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CfFTrHyw35Q6kVn5",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CfFTrHyw35Q6kVn5",
+          "cachedResultName": "SynergizeFlow.v2 — Get App Token"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        416
+      ],
+      "id": "3bafdaa2-242a-4c0d-8566-2023c69d55e2",
+      "name": "Get token1"
+    },
+    {
+      "parameters": {
+        "jsCode": "let payload = $input.first().json.payload;\npayload['attempt'] = $input.first().json.attempt;\nreturn {payload: payload}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        240
+      ],
+      "id": "73734f8e-805e-42d3-aaa1-b41a9fa41b53",
+      "name": "Code in JavaScript4"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get token": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Insert Video to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TEMP: View File": {
+      "main": [
+        []
+      ]
+    },
+    "Cleanup and create folder": {
+      "main": [
+        [
+          {
+            "node": "Delete Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Scene Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text to speech": {
+      "main": [
+        [
+          {
+            "node": "Convert base64 to File",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert base64 to File": {
+      "main": [
+        [
+          {
+            "node": "Insert Voice to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Voice to Disk": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speech text": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "Speech text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Combine Cuted Video no Subtitle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Insert Subtitle to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scene Data": {
+      "main": [
+        [
+          {
+            "node": "Cut Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cut Video": {
+      "main": [
+        [
+          {
+            "node": "Text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Subtitle to Disk": {
+      "main": [
+        [
+          {
+            "node": "Combine Video with Subtitle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Video with Subtitle": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Cuted Video no Subtitle": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Video to Disk": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Combine Clip",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Music Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Music Payload": {
+      "main": [
+        [
+          {
+            "node": "Create Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Music": {
+      "main": [
+        [
+          {
+            "node": "Convert base64 to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert base64 to File1": {
+      "main": [
+        [
+          {
+            "node": "Insert Music to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Clip": {
+      "main": [
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Music to Disk": {
+      "main": [
+        [
+          {
+            "node": "Combine Clip1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Clip1": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Command": {
+      "main": [
+        [
+          {
+            "node": "Delete row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Execute Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Data": {
+      "main": [
+        [
+          {
+            "node": "Cleanup and create folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch3": {
+      "main": [
+        [
+          {
+            "node": "Get token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Data1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s)": {
+      "main": [
+        [
+          {
+            "node": "Delete Raw Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Raw Video": {
+      "main": [
+        [
+          {
+            "node": "Delete Project Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Final Video": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Raw Video1": {
+      "main": [
+        [
+          {
+            "node": "Delete Project Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Delete Raw Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get token1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get token1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "triggerCount": 1,
+  "versionId": "a4425063-f3a2-4de6-9e06-b08379147f5b",
+  "owner": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "parentFolderId": "rec1ApmFA9ZDfEqR",
+  "isArchived": false
+}

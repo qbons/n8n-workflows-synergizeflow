@@ -243,7 +243,7 @@
             {
               "id": "0cd609a1-3ebc-4740-be39-7e67df8dde65",
               "name": "engine_type",
-              "value": "={{ $('Webhook').item.json.body.engine_type }}",
+              "value": "={{ $('Webhook').item.json.body.engine_type ? $('Webhook').item.json.body.engine_type : 'wordpress' }}",
               "type": "string"
             }
           ]
@@ -1727,7 +1727,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "1e9dcb18-02a8-4d6f-8e08-d37d81d99c4f",
+  "versionId": "e1e19cd5-10de-4491-b6e8-ecacf6b6cda6",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

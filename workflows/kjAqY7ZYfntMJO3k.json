@@ -22,8 +22,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        448,
-        96
+        544,
+        176
       ],
       "id": "c78edb1d-f400-4393-96e3-e847a0603c15",
       "name": "Wait",
@@ -355,7 +355,7 @@
     "availableInMCP": false
   },
   "triggerCount": 0,
-  "versionId": "c678c590-f736-479e-9d9e-27d2cd166226",
+  "versionId": "9da0d9fd-2e4b-446b-8f92-d0b44c10bba0",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

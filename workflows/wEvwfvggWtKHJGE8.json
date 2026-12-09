@@ -223,7 +223,7 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "position": [
-        -16,
+        -32,
         -144
       ],
       "id": "8d91039f-6ffb-443b-969f-bbb5d632d35b",
@@ -242,8 +242,8 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
       "position": [
-        -16,
-        48
+        -32,
+        64
       ],
       "id": "30485992-18d1-417e-9471-9f012a5b4ce4",
       "name": "Schedule Trigger"
@@ -262,6 +262,14 @@
             {
               "name": "CF-Access-Client-Secret",
               "value": "ce5fe761d797f0712211aee26d2ae52cc51d9d629bf8a3f13e9c7c47c166783c"
+            },
+            {
+              "name": "Accept",
+              "value": "*/*"
+            },
+            {
+              "name": "User-Agent",
+              "value": "PostmanRuntime/2.17.1"
             }
           ]
         },
@@ -282,7 +290,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "sendCredentialsOnCrossOriginRedirect": true
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -356,6 +366,21 @@
       "id": "24221cda-7e1a-4399-b3cd-a2a225cb4d54",
       "name": "Wait",
       "webhookId": "71309442-f8a5-40e4-a69a-a2ecbf010b68"
+    },
+    {
+      "parameters": {
+        "path": "v2/auth/token",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        256
+      ],
+      "id": "849734f3-9bc3-4801-b645-69655999e5ec",
+      "name": "Webhook",
+      "webhookId": "8862d608-5d1f-46b3-a48f-95bb6bf54fdd"
     }
   ],
   "connections": {
@@ -482,6 +507,17 @@
           }
         ]
       ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -489,10 +525,11 @@
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "availableInMCP": false,
+    "executionTimeout": 600
   },
-  "triggerCount": 1,
-  "versionId": "5050516b-082d-4d74-ae24-2f7b33e4b168",
+  "triggerCount": 2,
+  "versionId": "e5aacacc-87ff-49a3-a11f-0b7947626d54",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

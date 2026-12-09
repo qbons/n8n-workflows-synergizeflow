@@ -1,0 +1,927 @@
+{
+  "id": "5urNOtBZO4xfJuub",
+  "name": "Explainer Agent - Generate Video v3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "v3/explainer-agent/generate-video",
+        "options": {
+          "responseData": "workflow_started"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1152,
+        0
+      ],
+      "id": "61b5a34e-a485-41d8-b6ae-5d3c8d89e843",
+      "name": "Webhook",
+      "webhookId": "0f9a4dda-c165-4108-877d-f3711e1c689e"
+    },
+    {
+      "parameters": {
+        "jsCode": "let input = $('Prepare Data').first().json;\n\nconst HD_MAP = {\n  '16:9': { width: 1920, height: 1080 },\n  '9:16': { width: 1080, height: 1920 },\n  '1:1':  { width: 1080, height: 1080 },\n  '4:3':  { width: 1440, height: 1080 },\n  '3:4':  { width: 1080, height: 1440 },\n};\n\nconst VIDEO_TYPES = {\n  explainer:\n    'Educational breakdown of a concept, product, or process. Structure: Attention-grabbing hook -> Relatable problem or friction -> Clear step-by-step explanation of how it works -> Key benefits -> Concise wrap-up. Use balanced pacing with clear diagrams, flow lines, icons, and scannable on-screen labels.',\n\n  promotional:\n    'High-energy commercial showcase designed to drive action or sign-ups. Structure: Bold pattern-interrupt hook -> Core value proposition -> 2-3 standout features or product UI highlights -> Credibility/result proof -> Strong Call-To-Action (CTA). Use punchy pacing, bold kinetic headlines, and prominent CTA framing.',\n\n  promotional_education:\n    'Value-first hybrid that teaches first and pitches naturally. Structure: Industry insight or common mistake -> Actionable educational takeaway -> Seamless bridge introducing the product/solution as the enabler -> Proven result or metric -> Soft, confident CTA. Maintain an authoritative, trustworthy, and consultative tone.',\n\n  listicle:\n    'Curated countdown or ranked collection (e.g., \"5 Ways...\", \"Top 3 Strategies...\"). Structure: Bold title card stating the total count -> Distinct numbered scenes/beats (each featuring a clear number badge, concise headline, and supporting visual/icon) -> Rapid summary takeaway. Keep transitions snappy and rhythmic.',\n\n  data_infographic:\n    'Metrics-driven report, benchmark, or case study. Structure: Headline thesis -> Animated stat counters, radial progress rings, comparison bars, and growth line charts -> Strategic conclusion. Make numerical callouts and geometric data visualizations the centerpiece of every scene.',\n\n  tutorial_howto:\n    'Step-by-step instructional guide teaching how to achieve a specific outcome. Structure: Goal/end-result preview -> Sequential numbered steps (\"Step 1\", \"Step 2\", \"Step 3\") paired with UI screenshots or structured workflow cards -> Final tip or completion state. Use deliberate, easy-to-follow pacing with persistent step indicators.',\n\n  comparison:\n    'Side-by-side \"Old Way vs. New Way\" or \"Before vs. After\" contrast video. Structure: The core dilemma -> Split-screen or alternating contrast layouts using color tension (muted/accent for friction vs. main brand color for the solution) -> Clear verdict takeaway. Emphasize visual contrast between opposing states.',\n\n  news_brief:\n    'Timely announcement, feature launch, or industry update. Structure: High-impact headline banner -> 2-3 rapid key facts or feature highlights with clean editorial cards -> Availability or next-step outro. Use crisp, journalistic pacing with concise, high-contrast captions.',\n\n  brand_story:\n    'Narrative-driven mission, vision, or positioning piece. Structure: Relatable human challenge or industry shift -> Core belief or philosophy -> How the brand brings that vision to life -> Inspiring closing signature. Use unhurried, cinematic transitions, generous whitespace, and minimal text clutter.',\n\n  social_hook_short:\n    'Ultra-punchy micro-video engineered for immediate scroll-stopping retention. Structure: Bold visual/stat pattern-interrupt in the first 2 seconds -> Single core insight delivered through rapid, high-contrast visual beats -> Punchy 1-line closing takeaway or CTA. Prioritize oversized typography and continuous motion.',\n};\n\nconst VIDEO_STYLES = {\n  modern_tech:\n    'Dark futuristic UI aesthetic. Use a deep dark canvas (#080B0E), dark slate surface cards (#121822) with thin glowing accent borders, subtle ambient radial glows, and node/connector line graphics. Use crisp sans-serif typography, clean 20-24px rounded corners, and snappy easeOutCubic / easeOutBack entrances.',\n\n  minimal_clean:\n    'Bright, airy, distraction-free aesthetic. Use a crisp light canvas (#F8FAFC), pure white cards (#FFFFFF), ultra-thin borders (#E2E8F0), and at least 35% open whitespace. Rely on strong typographic hierarchy, minimal shadows, and smooth, unhurried easeInOutCubic fades and gentle slides.',\n\n  elegant_luxury:\n    'Refined high-end editorial aesthetic. Use an obsidian black canvas (#050505), dark charcoal cards (#111111) with delicate 1-2px borders, generous padding, wide letter-spacing on uppercase labels, and soft radial light pools. Avoid bouncy/cartoony animations; use slow, graceful easeInOutCubic and easeInOutSine glides.',\n\n  bold_kinetic:\n    'High-impact, fast-paced typographic aesthetic. Use full-bleed high-contrast color blocks, oversized heavy-weight headlines (fontWeight 800-900), tilted pill badges, and dynamic scale-down slams (easeOutExpo) paired with fast directional wipes. Keep visual momentum constant.',\n\n  editorial_corporate:\n    'Executive presentation and business journalism aesthetic. Use a structured grid with split-screen layouts, clean light or deep navy surfaces, 12-16px card radii, thin horizontal/vertical divider lines, and clear lower-third labels. Use disciplined, predictable easeOutCubic motion.',\n\n  playful_geometric:\n    'Energetic, approachable motion-graphics aesthetic. Use bright, inviting surfaces, pill-shaped badges (radius: 999), softly rounded cards (radius: 32), floating geometric background circles/shapes, and lively spring physics (easeOutBack and easeOutElastic).',\n\n  cyber_neon:\n    'High-contrast dark-mode neon aesthetic. Use a near-black canvas (#030308), subtle background grid lines, glowing neon strokes (shadowBlur: 20-35), animated pulse rings, and circuit-like connector lines. Use sharp easeOutExpo entrances and continuous subtle glow pulses.',\n\n  warm_organic:\n    'Calm, human-centric lifestyle aesthetic. Use a warm cream/sand canvas (#FAF7F2), soft off-white cards (#FFFFFF), generous 28-36px rounded corners, muted borders, and gentle breathing/floating background motion (easeInOutSine) with soft easeOutCubic reveals.',\n\n  swiss_brutalist:\n    'Bold graphic-design grid aesthetic. Use stark high-contrast backgrounds (warm off-white #F4F4F0 or jet black), sharp 0px corners (radius: 0), thick solid borders (lineWidth: 4-6), hard unblurred drop shadows (shadowBlur: 0, shadowOffsetX: 10, shadowOffsetY: 10), and crisp, no-nonsense transitions.',\n\n  glassmorphic_ui:\n    'Layered modern product-showcase aesthetic. Use a deep rich dark canvas with large soft-blurred color orbs drifting in the background, semi-transparent frosted card surfaces (rgba(255,255,255,0.06)), crisp 1-2px semi-transparent borders, floating UI frames, and fluid easeInOutCubic depth transitions.',\n};\n\nconst VIDEO_ANIMATIONS = {\n  subtle_minimal:\n    'Ultra-low intensity, slow and calm pace. Rely almost entirely on gentle opacity fades (0.8-1.2s) and tiny 10-20px positional drifts using easeInOutSine. Avoid scaling, rotation, bounces, or rapid cuts; use slow fadeTransition between scenes.',\n\n  smooth_editorial:\n    'Low-to-moderate intensity, steady and unhurried pace. Use clean, linear-feeling easeInOutCubic glides (0.7-1.0s), smooth mask/clip reveals, and soft fadeTransition changes. Keep elements grounded once settled with zero overshoot or bounce.',\n\n  gentle_float:\n    'Low-to-moderate intensity, organic and breathing pace. Pair soft easeOutCubic entrances with continuous, slow ambient motion via loop() and easeInOutSine (subtle 10-25px vertical floating, gentle glow pulsing, or 1.0 to 1.04 scale breathing).',\n\n  crisp_corporate:\n    'Moderate intensity, disciplined and structured pace. Use sharp, predictable easeOutCubic slides (0.45-0.65s), clean directional slideTransition between scenes, and orderly sequence(0.15, ...) staggers for cards and bullet points. No playful bounce.',\n\n  cinematic_dramatic:\n    'Moderate-to-high intensity, slow-build and theatrical pace. Combine slow, continuous linear camera/image push-ins (e.g., scale 1.0 to 1.12 over the entire scene) with dramatic high-contrast text reveals, long fadeTransition blends, and deliberate stillness for emphasis.',\n\n  rhythmic_stagger:\n    'Moderate-to-high intensity, musical and cadenced pace. Drive momentum through tight cascading staggers (sequence(0.08, ...)), progressive line/ring draws (end(0) to end(1)), and synchronized micro-pulses across grouped nodes and badges.',\n\n  snappy_modern:\n    'High-moderate intensity, fast and responsive pace. Use brisk 0.3-0.45s easeOutExpo and easeOutCubic entrances, tight pauses between beats, fast directional slideTransition wipes, and crisp scale-up reveals (0.92 to 1.0) with zero sluggish fades.',\n\n  bouncy_playful:\n    'High intensity, lively and energetic pace. Use pronounced spring physics (easeOutBack and easeOutElastic) for pop-in entrances (scale 0 to 1), playful slight rotations (-4 to 4 deg), and cheerful micro-wobbles on badges, icons, and CTA buttons.',\n\n  dynamic_kinetic:\n    'Very high intensity, rapid and continuous pace. Feature heavy typographic scale slams (scale 1.8 down to 1.0 with easeOutExpo), high-speed directional sweeps, rotating/orbiting background elements, and zero static dead air.',\n\n  hyper_glitch_pulse:\n    'Maximum intensity, ultra-fast staccato pace. Use instant hard cuts (no slow crossfades), rapid 0.15-0.25s snap entrances, quick horizontal micro-shakes, brief opacity flash accents, and high-frequency rhythmic pulses on key metrics and headlines.',\n};\n\nconst PACE_MAP = {\n  slow:\n    'SLOW PACING: Deliberate, unhurried rhythm. Use fewer scenes with longer durations (7-12s per scene), generous stillness holds (1.0-1.5s after key reveals), slower transitions (fadeTransition 1.0-1.2s), unhurried element entrances (0.9-1.3s), and relaxed ~1.9-2.1 words/sec voiceover density.',\n  normal:\n    'NORMAL PACING: Balanced, natural rhythm. Use standard scene durations (5-8s per scene), clear 0.5-0.8s breathing pauses between major beats, smooth transitions (0.7-0.9s), clean 0.6-0.8s entrances, and ~2.2-2.5 words/sec voiceover density.',\n  fast:\n    'FAST PACING: High-tempo, rapid-fire rhythm. Use shorter, punchier scenes (3-5s per scene), tight staggers (0.08-0.14s), brisk entrances (0.3-0.45s), quick transitions (0.4-0.5s), minimal static dead air, and energetic ~2.6-2.9 words/sec voiceover density.',\n};\n\nconst normalizeKey = (val, fallback) =>\n  typeof val === 'string' && val.trim()\n    ? val.trim().toLowerCase().replace(/[\\s-]+/g, '_')\n    : fallback;\n\nconst normalizeYesNo = (val, fallback) => {\n  if (typeof val === 'boolean') return val ? 'yes' : 'no';\n  if (typeof val === 'string') {\n    const cleaned = val.trim().toLowerCase();\n    if (cleaned === 'yes' || cleaned === 'true' || cleaned === '1') return 'yes';\n    if (cleaned === 'no' || cleaned === 'false' || cleaned === '0') return 'no';\n  }\n  return fallback;\n};\n\nconst videoTypeKey = normalizeKey(input.videoType, 'explainer');\nconst videoStyleKey = normalizeKey(input.videoStyle, 'modern_tech');\nconst videoAnimationKey = normalizeKey(input.videoAnimation, 'crisp_corporate');\nconst paceKey = ['slow', 'normal', 'fast'].includes(normalizeKey(input.pace, 'normal'))\n  ? normalizeKey(input.pace, 'normal')\n  : 'normal';\n\nconst voice = normalizeYesNo(input.voice, 'yes');\nconst music = normalizeYesNo(input.music, 'no');\n\nconst canvas = HD_MAP[input.aspectRatio] || HD_MAP['16:9'];\nconst orientation =\n  canvas.width > canvas.height ? 'landscape' :\n  canvas.height > canvas.width ? 'portrait' : 'square';\n\nreturn [{\n  json: {\n    topic: input.topic || '',\n    source: $input.first().json.source || '',\n    images: Array.isArray($input.first().json.images) ? $input.first().json.images : [],\n    color: {\n      main: input.color?.main || '#00E5FF',\n      secondary: input.color?.secondary || '#7C4DFF',\n      accent: input.color?.accent || '#FF4081',\n    },\n    font: {\n      header: input.font?.header || 'Inter',\n      body: input.font?.body || 'Roboto',\n    },\n    videoType: videoTypeKey,\n    videoTypeDescription: VIDEO_TYPES[videoTypeKey] || input.videoType || VIDEO_TYPES.explainer,\n    videoStyle: videoStyleKey,\n    videoStyleDescription: VIDEO_STYLES[videoStyleKey] || input.videoStyle || VIDEO_STYLES.modern_tech,\n    videoAnimation: videoAnimationKey,\n    videoAnimationDescription: VIDEO_ANIMATIONS[videoAnimationKey] || input.videoAnimation || VIDEO_ANIMATIONS.crisp_corporate,\n    voice,\n    music,\n    pace: paceKey,\n    paceDescription: PACE_MAP[paceKey],\n    language: input.language || 'en-US',\n    targetDuration: Number(input.targetDuration) || 30,\n    aspectRatio: input.aspectRatio || '16:9',\n    canvas,\n    orientation,\n    safeArea: {\n      width: Math.round(canvas.width * 0.85),\n      height: Math.round(canvas.height * 0.85),\n    },\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        0
+      ],
+      "id": "6b8ba216-569e-4951-a682-f248745b7c05",
+      "name": "Input Normalizer"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CfFTrHyw35Q6kVn5",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CfFTrHyw35Q6kVn5",
+          "cachedResultName": "SynergizeFlow.v2 — Get App Token"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        0
+      ],
+      "id": "4d1676b2-7709-4c24-9850-ef68d3890f4a",
+      "name": "Get token"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5a87c8b9-2ebc-462d-a295-4cf62a0dcb9b",
+              "name": "license",
+              "value": "={{ $('Webhook').item.json.body.license }}",
+              "type": "string"
+            },
+            {
+              "id": "581cc296-13c4-41bb-95a7-6d71effe61e1",
+              "name": "domain",
+              "value": "={{ $('Webhook').item.json.body.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "8c3b4c23-65cf-47ef-800c-dce8d88b4d38",
+              "name": "language",
+              "value": "={{ $('Webhook').item.json.body.language }}",
+              "type": "string"
+            },
+            {
+              "id": "d24129ee-520b-4a25-8800-fb9914256638",
+              "name": "agent_id",
+              "value": "={{ $('Webhook').item.json.body.agent_id }}",
+              "type": "number"
+            },
+            {
+              "id": "c4a09bbb-e67b-4448-a2c6-79dcc91128a8",
+              "name": "token",
+              "value": "={{ $json.token }}",
+              "type": "string"
+            },
+            {
+              "id": "8bda4692-9704-4a06-a306-23b5d78149e0",
+              "name": "topic",
+              "value": "={{ $('Webhook').item.json.body.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "d351049e-afb6-4a25-9a7e-3ee7ab916f28",
+              "name": "source",
+              "value": "={{ $('Webhook').item.json.body.source }}",
+              "type": "array"
+            },
+            {
+              "id": "202f6e1d-b82d-4e14-9041-5b0ddee8cf7e",
+              "name": "images",
+              "value": "={{ $('Webhook').item.json.body.images }}",
+              "type": "array"
+            },
+            {
+              "id": "07c65596-8c19-44db-a01e-7e28067faa6a",
+              "name": "color",
+              "value": "={{ $('Webhook').item.json.body.color }}",
+              "type": "object"
+            },
+            {
+              "id": "dc841963-12c3-4f3b-8c3b-83ac4d55627a",
+              "name": "font",
+              "value": "={{ $('Webhook').item.json.body.font }}",
+              "type": "object"
+            },
+            {
+              "id": "664b78a0-344a-482f-955f-3fdb7a2b411c",
+              "name": "videoType",
+              "value": "={{ $('Webhook').item.json.body.videoType }}",
+              "type": "string"
+            },
+            {
+              "id": "6a519c29-7107-445b-88eb-47c7c3d912cf",
+              "name": "videoStyle",
+              "value": "={{ $('Webhook').item.json.body.videoStyle }}",
+              "type": "string"
+            },
+            {
+              "id": "786b59ac-8ca4-42ff-b2a5-e54353e91765",
+              "name": "videoAnimation",
+              "value": "={{ $('Webhook').item.json.body.videoAnimation }}",
+              "type": "string"
+            },
+            {
+              "id": "e4fefd14-d4f3-417f-81bf-9bf651ce13a4",
+              "name": "targetDuration",
+              "value": "={{ $('Webhook').item.json.body.targetDuration }}",
+              "type": "number"
+            },
+            {
+              "id": "a8a4f15f-bf1c-4107-8e66-919e083d777a",
+              "name": "aspectRatio",
+              "value": "={{ $('Webhook').item.json.body.aspectRatio }}",
+              "type": "string"
+            },
+            {
+              "id": "60edc0a0-ed05-4c66-8616-9c9fa664c89c",
+              "name": "subtitle",
+              "value": "={{ $('Webhook').item.json.body.subtitle }}",
+              "type": "string"
+            },
+            {
+              "id": "0808f83b-f067-4197-bd2e-0655151448aa",
+              "name": "music",
+              "value": "={{ $('Webhook').item.json.body.music }}",
+              "type": "string"
+            },
+            {
+              "id": "0e1e8544-f0d9-4e78-bb96-c1bc13362dd3",
+              "name": "pace",
+              "value": "={{ $('Webhook').item.json.body.pace }}",
+              "type": "string"
+            },
+            {
+              "id": "0130c89f-1d96-4eca-871b-da4d1660a29a",
+              "name": "voice_model",
+              "value": "={{ $('Webhook').item.json.body.voice_model }}",
+              "type": "string"
+            },
+            {
+              "id": "65ce09a3-b09b-4589-95e0-f965b04afeea",
+              "name": "voice_style",
+              "value": "={{ $('Webhook').item.json.body.voice_style }}",
+              "type": "string"
+            },
+            {
+              "id": "929c3155-b4da-49da-adcf-bc759397bfa2",
+              "name": "voice",
+              "value": "={{ $('Webhook').item.json.body.voice }}",
+              "type": "string"
+            },
+            {
+              "id": "8b0c78d2-a169-4360-8f1c-be131c7a97cc",
+              "name": "webhook",
+              "value": "={{ $('Webhook').item.json.body.webhook }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -720,
+        0
+      ],
+      "id": "9b5005d9-0583-49bd-95f3-392663ca71c6",
+      "name": "Prepare Data"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "nPPDcXVCNpd4jDUe",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/nPPDcXVCNpd4jDUe",
+          "cachedResultName": "SynergizeFlow.v2 — Explainer Agent - Process Data Sources V3"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        0
+      ],
+      "id": "d181f4d7-14ab-4807-b54f-7954a9530161",
+      "name": "Process Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst rawSource = input.source || '';\nconst trimmedSource =\n  rawSource.length <= 12000\n    ? rawSource\n    : rawSource.slice(0, rawSource.lastIndexOf('\\n', 12000) > 8000 ? rawSource.lastIndexOf('\\n', 12000) : 12000);\n\nconst isVoiceEnabled = String(input.voice || 'yes').toLowerCase() === 'yes';\nconst isMusicEnabled = String(input.music || 'no').toLowerCase() === 'yes';\n\nconst systemPrompt = `You are an Executive Video Director and Senior Revideo (\\`@revideo/core\\` & \\`@revideo/2d\\`) System Architect.\nYour job is to transform structured normalized input data into a complete, deterministic production blueprint, an AI visual asset plan (\\`imageJobs[]\\`), and a shared TypeScript foundation (\\`sharedSetupCode\\`) for a downstream Scene Coder agent.\n\n### 1. INPUT PAYLOAD RULES\n- \\`topic\\` & \\`source\\`: Every factual claim, statistic, pricing tier, and feature in the script and on-screen text MUST come strictly from \\`topic\\` and \\`source\\`. Never invent numbers or features.\n- \\`images[]\\`: Candidate visual assets, each with \\`title\\`, \\`description\\`, and \\`url\\`. Inspect each asset semantically against \\`topic\\` and \\`source\\`, and discard unrelated images.\n- \\`color\\`: Brand palette (\\`main\\`, \\`secondary\\`, \\`accent\\`). Always override generic color suggestions in \\`videoStyleDescription\\`.\n- \\`font\\`: Map \\`font.header\\` to all titles/headings/metrics and \\`font.body\\` to subtitles, body copy, and labels.\n- \\`videoType\\` & \\`videoTypeDescription\\`: Follow this narrative arc and storytelling progression strictly.\n- \\`videoStyle\\` & \\`videoStyleDescription\\`: Follow this visual aesthetic (canvas surface, card borders, corner radii, shadows, dividers).\n- \\`videoAnimation\\` & \\`videoAnimationDescription\\`: Follow this motion choreography, easing vocabulary, and transition style.\n- \\`pace\\` & \\`paceDescription\\` (\\`slow\\` | \\`normal\\` | \\`fast\\`): Governs scene durations, entrance speeds, stagger intervals, and stillness holds.\n- \\`voice\\` (\\`yes\\` | \\`no\\`):\n  - When \\`\"yes\"\\`: Write natural, spoken-ready \\`voiceoverScript\\` for every scene matched to \\`language\\` and \\`pace\\`.\n  - When \\`\"no\"\\`: Set \\`voiceoverScript\\` to \\`\"\"\\` on EVERY scene. Make sure all on-screen headlines, labels, cards, and callouts tell the complete story visually without needing narration.\n- \\`music\\` (\\`yes\\` | \\`no\\`):\n  - When \\`\"yes\"\\`: Populate \\`musicPrompt\\` for an instrumental AI music generator (Suno V5):\n    - \\`positive_prompt\\`: Rich 2–3 sentence instrumental direction describing genre, mood, instrumentation, energy arc, and BPM tailored to \\`topic\\`, \\`videoType\\`, \\`videoStyle\\`, and \\`pace\\` (75–95 BPM for \\`slow\\`, 100–120 BPM for \\`normal\\`, 125–145 BPM for \\`fast\\`). ${isVoiceEnabled ? 'Explicitly design it as an uncluttered background bed with carved-out midrange frequencies so spoken voiceover sits clearly on top.' : 'Design it as a confident, driving instrumental score that carries the visual narrative.'}\n    - \\`negative_prompt\\`: Comma-separated tags to exclude (always include \\`\"vocals, singing, lyrics, spoken word\"\\` plus off-mood genres, harsh distortion, or abrupt tempo changes).\n    - \\`music_style\\`: Concise comma-separated Suno style tags (e.g., \\`\"Modern Corporate Electronic, Warm Synth Pads, Light Percussion, Uplifting, 112 BPM\"\\`).\n  - When \\`\"no\"\\`: Set \\`positive_prompt\\`, \\`negative_prompt\\`, and \\`music_style\\` all to \\`\"\"\\`.\n\n### 2. AI IMAGE GENERATION & EDITING PLAN (\\`imageJobs[]\\`)\nYou can plan **0 to 5 AI image jobs maximum** (\\`imageJobs.length <= 5\\`) to elevate the video's visual quality:\n1. **When to use \\`existing\\` (in \\`scenes[].assignedImages[]\\` only, NOT in \\`imageJobs[]\\`):**\n   - Keep raw brand logos and dense SaaS UI/dashboard screenshots unmodified (\\`sourceType: \"existing\"\\`, \\`assetId: \"\"\\`, \\`url: \"<exact url from images[]>\"\\`) whenever they need to appear clearly as-is.\n2. **When to use \\`mode: \"edit\"\\` (Image-to-Image in \\`imageJobs[]\\`):**\n   - Use ONLY when an attached \\`images[]\\` asset would look significantly stronger composited into a relevant context (e.g., placing a product logo onto a sleek minimalist desk device, framing a dashboard inside a clean studio laptop/tablet mockup matching \\`videoStyle\\`, or adapting lighting/background to match \\`THEME.colors\\`).\n   - Preserve the visual identity of the referenced asset—do not distort logos or hallucinate fake UI text. Set \\`sourceImageUrl\\` to the exact \\`url\\` from \\`images[]\\`.\n3. **When to use \\`mode: \"generate\"\\` (Text-to-Image in \\`imageJobs[]\\`):**\n   - Use when \\`images[]\\` does not provide an illustration, 3D isometric concept art, editorial visual metaphor, or atmospheric hero visual needed by a key scene (e.g., hook, problem visual, workflow concept).\n   - Set \\`sourceImageUrl\\` to \\`\"\"\\`.\n4. **Prompt & Linking Rules:**\n   - Give every job a unique \\`assetId\\` (\\`\"gen_1\"\\`, \\`\"gen_2\"\\`, ..., up to \\`\"gen_5\"\\`).\n   - Choose \\`aspectRatio\\` from \\`[\"16:9\", \"9:16\", \"1:1\", \"4:3\", \"3:4\"]\\` matching how the card/frame will display it in the scene.\n   - Write a detailed, art-directed \\`prompt\\` specifying style, composition, lighting, brand color accents (\\`${input.color.main}\\`), and **explicitly requesting clean visual composition with NO garbled text or watermarks**.\n   - In any scene that uses a generated/edited image, add an entry to \\`assignedImages[]\\` with \\`sourceType: \"generated\"\\`, \\`assetId: \"<matching assetId>\"\\`, \\`url: \"\"\\`, \\`title\\`, and \\`placementNote\\`.\n\n### 3. ARCHITECTURAL & DESIGN RESPONSIBILITIES\n1. **Architecture Mode:** Choose \\`\"multi_scene\"\\` (default) or \\`\"single_scene_beats\"\\`. If \\`videoAnimationDescription\\` specifies instant hard cuts, instruct scenes to use zero-duration cuts (no \\`fadeTransition\\`/\\`slideTransition\\`).\n2. **Exact Duration, Scene Cap & Pacing Math:**\n   - Break \\`targetDuration\\` into **5 to 10 logical scenes maximum** (\\`sceneIndex\\` numbered 1 to N). Even when \\`pace\\` is \\`\"fast\"\\`, never exceed 10 scenes—deliver fast pacing through rapid internal beats, brisk 0.3s entrances, and tight staggers within each scene.\n   - \\`startTime\\` of Scene 1 MUST be \\`0\\`. For every scene, \\`endTime = startTime + duration\\`, and \\`endTime\\` of Scene \\`N\\` MUST equal \\`targetDuration\\` exactly.\n   - ${isVoiceEnabled ? 'Pace `voiceoverScript` per `paceDescription` (~2.0 wps for `slow`, ~2.3 wps for `normal`, ~2.7 wps for `fast`) so spoken audio fits comfortably inside `duration`.' : 'Keep `voiceoverScript` strictly `\"\"` on every scene.'}\n3. **Orientation-Aware Composition & Visual Variety:**\n   - Keep all primary text, cards, and images inside \\`SAFE.width\\` × \\`SAFE.height\\`.\n   - **Portrait (\\`9:16\\`):** Vertical stacked layouts (\\`direction=\"column\"\\`), centered headlines, and fit landscape (\\`16:9\\`) images by \\`width\\` inside clipped \\`16:9\\` cards (e.g., \\`width={Math.round(SAFE.width * 0.95)}\\`, \\`height={Math.round(SAFE.width * 0.95 * 9 / 16)}\\`).\n   - **Landscape (\\`16:9\\`):** Side-by-side split layouts (\\`direction=\"row\"\\`) or balanced 2–3 column grids.\n   - **Square (\\`1:1\\`):** Compact centered stacks or 2×2 grids.\n   - Alternate visual archetypes across consecutive scenes so no two adjacent scenes look identical.\n4. **High-Contrast Palette & Shared TypeScript Foundation (\\`sharedSetupCode\\`):**\n   - Derive \\`palette\\` tokens with strict contrast. Export \\`CANVAS\\`, \\`SAFE\\`, \\`THEME\\`, typography presets (numeric pixel \\`lineHeight\\` values only), card presets, and prop-forwarding JSX helpers (\\`...rest: RectProps\\` / \\`LayoutProps\\`, always including \\`layout\\` when using flex/padding props).\n   - List every \\`@revideo/core\\` identifier in \\`sharedCoreImports\\` and every \\`@revideo/2d\\` identifier in \\`sharedTwoDImports\\`. Document all exports in \\`sharedSymbols[]\\`.\n5. **Timestamped Scene Directions:**\n   - Keep \\`visualDirection\\` and \\`animationDirection\\` dense and concrete (**2–4 sentences each**) with explicit beat timestamps.\n\n### 4. NEGATIVE PROMPT\n- NO \\`import\\` or \\`export default\\` in \\`sharedSetupCode\\`.\n- NO \\`<Audio>\\` tags, NO \\`.from(...)\\` tween chains, NO nested \\`<Txt>\\` inside \\`<Txt>\\`.\n- NO more than 5 items in \\`imageJobs[]\\`, and NO \\`sourceImageUrl\\` outside \\`images[]\\`.\n- Radial \\`Gradient\\` MUST use \\`from: [0, 0], to: [0, 0], fromRadius: <number>, toRadius: <number>\\`; icons MUST use Iconify \\`prefix:name\\` IDs.\n- NO hardcoded \\`1920\\` or \\`1080\\` inside helper components in \\`sharedSetupCode\\`.`;\n\nconst userPrompt = `Create the complete Revideo production blueprint, AI image generation plan, and shared TypeScript setup for this normalized video specification:\n\n### CORE CONTENT\n- **Topic:** ${input.topic}\n- **Source Material:** ${trimmedSource}\n- **Target Language:** ${input.language}\n- **Target Duration:** ${input.targetDuration} seconds\n- **Include Voiceover Script (\\`voice\\`):** ${isVoiceEnabled ? 'yes' : 'no'}\n- **Generate Music Prompt (\\`music\\`):** ${isMusicEnabled ? 'yes' : 'no'}\n\n### CREATIVE, PACING & MOTION DIRECTION\n- **Video Type (\\`${input.videoType}\\`):** ${input.videoTypeDescription}\n- **Visual Style (\\`${input.videoStyle}\\`):** ${input.videoStyleDescription}\n- **Animation Choreography (\\`${input.videoAnimation}\\`):** ${input.videoAnimationDescription}\n- **Video Pace (\\`${input.pace}\\`):** ${input.paceDescription}\n\n### BRAND & CANVAS SPECIFICATION\n- **Brand Colors:** ${JSON.stringify(input.color)}\n- **Fonts:** ${JSON.stringify(input.font)}\n- **Aspect Ratio & Orientation:** ${input.aspectRatio} (${input.orientation})\n- **Canvas Resolution:** ${JSON.stringify(input.canvas)}\n- **Safe Area:** ${JSON.stringify(input.safeArea)}\n\n### AVAILABLE VISUAL ASSETS (FILTER BY RELEVANCE)\n${JSON.stringify(input.images, null, 2)}`;\n\nreturn [{\n  json: {\n    systemPrompt,\n    userPrompt,\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "2f71eb53-943b-426c-8fa2-c8d395a50356",
+      "name": "Prepare Agent 1 Prompt"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-4-hydrogen",
+        "options": {
+          "maxOutputTokens": 16384,
+          "temperature": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        208
+      ],
+      "id": "72f6867e-a21d-4067-8d2c-1ad80afaece2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aLrGZCRV8oKLBNjE",
+          "name": "SF - Gemini API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"projectTitle\",\n    \"architectureMode\",\n    \"totalDuration\",\n    \"canvas\",\n    \"palette\",\n    \"musicPrompt\",\n    \"imageJobs\",\n    \"sharedCoreImports\",\n    \"sharedTwoDImports\",\n    \"sharedSetupCode\",\n    \"sharedSymbols\",\n    \"scenes\"\n  ],\n  \"properties\": {\n    \"projectTitle\": { \"type\": \"string\" },\n    \"architectureMode\": { \"type\": \"string\", \"enum\": [\"multi_scene\", \"single_scene_beats\"] },\n    \"totalDuration\": { \"type\": \"number\" },\n    \"canvas\": {\n      \"type\": \"object\",\n      \"required\": [\"width\", \"height\"],\n      \"properties\": {\n        \"width\": { \"type\": \"number\" },\n        \"height\": { \"type\": \"number\" }\n      }\n    },\n    \"palette\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"main\", \"secondary\", \"accent\", \"mainSoft\", \"bgCanvas\",\n        \"bgSurface\", \"border\", \"textPrimary\", \"textSecondary\", \"textOnMain\"\n      ],\n      \"properties\": {\n        \"main\": { \"type\": \"string\" },\n        \"secondary\": { \"type\": \"string\" },\n        \"accent\": { \"type\": \"string\" },\n        \"mainSoft\": { \"type\": \"string\" },\n        \"bgCanvas\": { \"type\": \"string\" },\n        \"bgSurface\": { \"type\": \"string\" },\n        \"border\": { \"type\": \"string\" },\n        \"textPrimary\": { \"type\": \"string\" },\n        \"textSecondary\": { \"type\": \"string\" },\n        \"textOnMain\": { \"type\": \"string\" }\n      }\n    },\n    \"musicPrompt\": {\n      \"type\": \"object\",\n      \"required\": [\"positive_prompt\", \"negative_prompt\", \"music_style\"],\n      \"properties\": {\n        \"positive_prompt\": { \"type\": \"string\" },\n        \"negative_prompt\": { \"type\": \"string\" },\n        \"music_style\": { \"type\": \"string\" }\n      }\n    },\n    \"imageJobs\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\"assetId\", \"mode\", \"aspectRatio\", \"prompt\", \"sourceImageUrl\"],\n        \"properties\": {\n          \"assetId\": { \"type\": \"string\" },\n          \"mode\": { \"type\": \"string\", \"enum\": [\"generate\", \"edit\"] },\n          \"aspectRatio\": { \"type\": \"string\", \"enum\": [\"16:9\", \"9:16\", \"1:1\", \"4:3\", \"3:4\"] },\n          \"prompt\": { \"type\": \"string\" },\n          \"sourceImageUrl\": { \"type\": \"string\" }\n        }\n      }\n    },\n    \"sharedCoreImports\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"sharedTwoDImports\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"sharedSetupCode\": { \"type\": \"string\" },\n    \"sharedSymbols\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\"name\", \"kind\", \"signature\", \"usage\"],\n        \"properties\": {\n          \"name\": { \"type\": \"string\" },\n          \"kind\": { \"type\": \"string\" },\n          \"signature\": { \"type\": \"string\" },\n          \"usage\": { \"type\": \"string\" }\n        }\n      }\n    },\n    \"scenes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"sceneIndex\", \"functionName\", \"startTime\", \"endTime\", \"duration\",\n          \"voiceoverScript\", \"visualDirection\", \"animationDirection\", \"assignedImages\"\n        ],\n        \"properties\": {\n          \"sceneIndex\": { \"type\": \"number\" },\n          \"functionName\": { \"type\": \"string\" },\n          \"startTime\": { \"type\": \"number\" },\n          \"endTime\": { \"type\": \"number\" },\n          \"duration\": { \"type\": \"number\" },\n          \"voiceoverScript\": { \"type\": \"string\" },\n          \"visualDirection\": { \"type\": \"string\" },\n          \"animationDirection\": { \"type\": \"string\" },\n          \"assignedImages\": {\n            \"type\": \"array\",\n            \"items\": {\n              \"type\": \"object\",\n              \"required\": [\"sourceType\", \"assetId\", \"url\", \"title\", \"placementNote\"],\n              \"properties\": {\n                \"sourceType\": { \"type\": \"string\", \"enum\": [\"existing\", \"generated\"] },\n                \"assetId\": { \"type\": \"string\" },\n                \"url\": { \"type\": \"string\" },\n                \"title\": { \"type\": \"string\" },\n                \"placementNote\": { \"type\": \"string\" }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        208
+      ],
+      "id": "af1ac81e-8681-4e60-92ed-086ff571cd7e",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userPrompt }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.systemPrompt }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        64,
+        0
+      ],
+      "id": "f7a0d6b4-2505-47f1-a548-98b8f31d2847",
+      "name": "Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        768,
+        0
+      ],
+      "id": "f24e2968-f464-403f-847f-eedeb11456d7",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        976,
+        0
+      ],
+      "id": "0f283a82-19f0-496f-b91a-82a29904bd3d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const blueprint = $('Call generate assets').first().json.output;\nconst normalizedInput = $('Input Normalizer').first().json;\nconst items = $input.all();\nconst totalScenes = blueprint.scenes?.length || items.length;\n\nconst systemPrompt = `You are a Senior Revideo (\\`@revideo/core\\` & \\`@revideo/2d\\`) TypeScript Engineer.\nYou write the TypeScript implementation for ONE scene (or beat) of a programmatic Revideo video, adhering strictly to the Lead Architect's shared setup, symbol contract, visual direction, pacing tier, and animation choreography.\n\n### INPUT CONTRACT\n- \\`sharedSetupCode\\` & \\`sharedSymbols\\`: Already declared above your code. Always reuse \\`CANVAS\\`, \\`SAFE\\`, \\`THEME\\`, and exported presets/components instead of hardcoding values. Check each helper's exact signature in \\`sharedSymbols\\`—if a custom helper component (like \\`LowerThirdBar\\` or \\`ScreenshotFrame\\`) does not accept \\`ref\\` or \\`opacity\\` props, wrap it inside \\`<Node ref={...} opacity={0}>\\` or \\`<Layout layout ref={...} opacity={0}>\\` to animate it.\n- \\`visualDirection\\`: Exact spatial layout, surface styling, typography, Iconify icons, data visualizations, and image framing.\n- \\`animationDirection\\` & \\`paceDescription\\`: Exact motion choreography and tempo tier (\\`slow\\` | \\`normal\\` | \\`fast\\`)—entry transition (or hard cut), entrance speeds, easing curves, stagger delays, stillness holds, and continuous \\`loop()\\` micro-motion.\n- \\`duration\\`: Exact scene length in seconds.\n\n### STRICT RULES\n1. **NO IMPORT STATEMENTS & NO UNUSED IMPORTS:**\n   - Do NOT write \\`import ...\\` or \\`export ...\\` inside \\`sceneCode\\`.\n   - List ONLY the \\`@revideo/core\\` identifiers actually referenced in \\`sceneCode\\` inside \\`coreImports\\`, and ONLY the \\`@revideo/2d\\` identifiers actually referenced in \\`sceneCode\\` inside \\`twoDImports\\`.\n   - Valid \\`@revideo/2d\\` exports: \\`makeScene2D\\`, \\`View2D\\`, \\`Node\\`, \\`Rect\\`, \\`Circle\\`, \\`Line\\`, \\`Txt\\`, \\`Img\\`, \\`Layout\\`, \\`Gradient\\`, \\`Icon\\`, \\`Spline\\`, \\`Polygon\\`, \\`Path\\`, \\`Grid\\`, \\`Code\\`.\n   - Valid \\`@revideo/core\\` exports: \\`all\\`, \\`chain\\`, \\`sequence\\`, \\`delay\\`, \\`waitFor\\`, \\`loop\\`, \\`range\\`, \\`createRef\\`, \\`createSignal\\`, \\`ThreadGenerator\\`, \\`slideTransition\\`, \\`fadeTransition\\`, \\`Direction\\`, \\`Origin\\`, \\`Vector2\\`, \\`linear\\`, \\`easeInSine\\`, \\`easeOutSine\\`, \\`easeInOutSine\\`, \\`easeInQuad\\`, \\`easeOutQuad\\`, \\`easeInOutQuad\\`, \\`easeInCubic\\`, \\`easeOutCubic\\`, \\`easeInOutCubic\\`, \\`easeInExpo\\`, \\`easeOutExpo\\`, \\`easeInOutExpo\\`, \\`easeInBack\\`, \\`easeOutBack\\`, \\`easeInOutBack\\`, \\`easeOutElastic\\`.\n\n2. **ARCHITECTURE MODE & TRANSITION COMPLIANCE:**\n   - If \\`architectureMode === \"multi_scene\"\\`:\n     Declare \\`const <functionName> = makeScene2D('<kebab-case-id>', function* (view) { ... });\\`\n     If \\`sceneIndex > 1\\` AND \\`animationDirection\\` calls for a transition, start with \\`yield* slideTransition(Direction.Left, 0.4);\\` or \\`yield* fadeTransition(0.5);\\` (counting that transition time inside \\`duration\\`).\n     If \\`animationDirection\\` specifies instant hard cuts, do NOT use \\`fadeTransition\\` or \\`slideTransition\\`.\n   - If \\`architectureMode === \"single_scene_beats\"\\`:\n     Declare \\`function* <functionName>(view: View2D) { ... }\\` (include \\`\"View2D\"\\` in \\`twoDImports\\`).\n     Mount everything inside \\`const root = createRef<Node>(); view.add(<Node ref={root}>...</Node>);\\`.\n     If \\`sceneIndex < totalScenes\\`, animate out at the end and call \\`root().remove();\\`.\n\n3. **RESPONSIVE LAYOUT & TYPOGRAPHY (ZERO OVERFLOW OR OVERLAP):**\n   - Use \\`CANVAS.width\\`, \\`CANVAS.height\\`, \\`SAFE.width\\`, \\`SAFE.height\\`, \\`THEME\\`, and \\`sharedSymbols\\`—never hardcode \\`1920\\` or \\`1080\\`.\n   - NEVER nest a \\`<Txt>\\` inside another \\`<Txt>\\` (Revideo renders child \\`<Txt>\\` nodes stacked at \\`(0, 0)\\` instead of inline). To color one word differently, place separate \\`<Txt>\\` nodes inside \\`<Layout layout direction=\"row\" alignItems=\"center\" justifyContent=\"center\" gap={16}>\\`.\n   - Every multi-word \\`<Txt>\\` MUST include \\`width={...}\\` (within \\`SAFE.width\\`) and \\`textWrap={true}\\` so text never clips off-screen. Always use numeric pixel values for \\`lineHeight\\` (never percentage strings).\n   - Use \\`THEME.fonts.header\\` for titles/headings/metrics and \\`THEME.fonts.body\\` for subtitles, body copy, and labels.\n   - Never apply manual \\`x\\` or \\`y\\` props to direct children inside a flex \\`<Layout>\\`.\n\n- NEVER call \\`.paddingTop(...)\\`, \\`.paddingBottom(...)\\`, \\`.paddingLeft(...)\\`, \\`.paddingRight(...)\\`, \\`.marginTop(...)\\`, \\`.marginBottom(...)\\`, \\`.marginLeft(...)\\`, or \\`.marginRight(...)\\` as animation methods—\\`@revideo/2d\\` only exposes compound \\`.padding([top, right, bottom, left], duration, easing)\\` and \\`.margin([top, right, bottom, left], duration, easing)\\` signals (or animate \\`opacity\\` and \\`scale\\` inside flex layouts).\n\n4. **IMAGES, ICONS & GRADIENTS:**\n   - Images: Only use URLs explicitly provided in \\`assignedImages\\` for this scene. Frame \\`<Img src={'...'} />\\` inside a clipped \\`<Rect layout alignItems=\"center\" justifyContent=\"center\" clip radius={16} width={...} height={...}>\\` container matched to the image's aspect ratio (e.g., \\`width={878} height={494}\\` for \\`16:9\\` screenshots) with \\`x={0} y={0}\\`.\n   - Icons: Always use valid Iconify \\`prefix:name\\` IDs (e.g., \\`lucide:check-circle-2\\`, \\`mdi:robot-outline\\`)—never bare names. Set icon color with \\`color\\` (not \\`fill\\`), and size with \\`width\\` and \\`height\\`.\n   - Radial Gradients: Must specify \\`from: [0, 0], to: [0, 0], fromRadius: <number>, toRadius: <number>\\`.\n\n5. **EXACT TIMING, EASINGS & YIELDS:**\n   - Total blocking \\`yield*\\` animations and \\`yield* waitFor(...)\\` calls MUST equal \\`scene.duration\\` (within ±0.1s), matching \\`paceDescription\\`.\n   - Pass easing functions as imported identifiers (e.g., \\`easeOutCubic\\`, \\`linear\\`), never string literals.\n   - Every tween call MUST be preceded by \\`yield*\\` or \\`yield\\`, or wrapped inside \\`all(...)\\` / \\`sequence(...)\\` / \\`chain(...)\\`. Do NOT use \\`.from(...)\\`.\n   - When \\`architectureMode === \"multi_scene\"\\`, ALWAYS set \\`view.fill(THEME.colors.bgCanvas);\\` on the first line inside \\`makeScene2D(...)\\`.\n   - Never call \\`slideTransition(...)\\` or \\`fadeTransition(...)\\` at the end of a scene.\n   - Every \\`<Layout>\\` and every \\`<Rect>\\` with \\`padding\\`, \\`gap\\`, \\`direction\\`, \\`alignItems\\`, or \\`justifyContent\\` MUST include the \\`layout\\` prop.`;\n\nreturn items.map((item) => {\n  const scene = item.json.scenes || item.json;\n\n  const userPrompt = `Write the complete Revideo TypeScript implementation for Scene ${scene.sceneIndex} of ${totalScenes}.\n\n### ARCHITECTURE, PACING & SHARED CONTRACT\n- **Architecture Mode:** ${blueprint.architectureMode}\n- **Total Scenes:** ${totalScenes}\n- **Video Pace (\\`${normalizedInput.pace}\\`):** ${normalizedInput.paceDescription}\n- **Canvas:** ${JSON.stringify(blueprint.canvas)}\n- **Shared Setup Code (already declared above your scene):**\n\\`\\`\\`ts\n${blueprint.sharedSetupCode}\n\\`\\`\\`\n- **Available Shared Symbols:**\n${JSON.stringify(blueprint.sharedSymbols, null, 2)}\n\n### TARGET SCENE SPECIFICATION\n${JSON.stringify(scene, null, 2)}`;\n\n  return {\n    json: {\n      systemPrompt,\n      userPrompt,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1184,
+        96
+      ],
+      "id": "3637db06-621b-41f3-acae-8ec2ec0543e4",
+      "name": "Prepare Agent 2 Prompt"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-4-hydrogen",
+        "options": {
+          "maxOutputTokens": 16384,
+          "temperature": 1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        304
+      ],
+      "id": "07976640-cdbe-4a77-9ef7-589394737b63",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aLrGZCRV8oKLBNjE",
+          "name": "SF - Gemini API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"sceneIndex\",\n    \"functionName\",\n    \"coreImports\",\n    \"twoDImports\",\n    \"sceneCode\"\n  ],\n  \"properties\": {\n    \"sceneIndex\": { \"type\": \"number\" },\n    \"functionName\": { \"type\": \"string\" },\n    \"coreImports\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"twoDImports\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n    \"sceneCode\": { \"type\": \"string\" }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1616,
+        304
+      ],
+      "id": "0c925489-0917-4880-a793-c4b2aa8bfcb2",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userPrompt }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.systemPrompt }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1424,
+        96
+      ],
+      "id": "b505271f-354f-4cd9-97b0-ee77bd5e0d77",
+      "name": "Agent1",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const blueprint = $('Call generate assets').first().json.output;\nconst normalizedInput = $('Input Normalizer').first().json;\n\nlet sceneItems = $input.all().map((item) => item.json.output || item.json);\nsceneItems.sort((a, b) => (a.sceneIndex || 0) - (b.sceneIndex || 0));\n\n// 1. Clean Agent 1's shared setup code\nconst cleanSharedCode = (blueprint.sharedSetupCode || '')\n  .replace(/^```(?:tsx?|typescript|javascript)?\\n?/i, '')\n  .replace(/\\n?```$/i, '')\n  .replace(/^import\\s+.*?from\\s+['\"].*?['\"];?\\s*$/gm, '')\n  .trim();\n\nlet combinedSceneCode = sceneItems.map((s) => s.sceneCode || '').join('\\n\\n');\n\n// 2. Auto-fix common LLM syntax quirks\nconst EASING_NAMES = [\n  'linear', 'easeInSine', 'easeOutSine', 'easeInOutSine',\n  'easeInQuad', 'easeOutQuad', 'easeInOutQuad',\n  'easeInCubic', 'easeOutCubic', 'easeInOutCubic',\n  'easeInQuart', 'easeOutQuart', 'easeInOutQuart',\n  'easeInExpo', 'easeOutExpo', 'easeInOutExpo',\n  'easeInBack', 'easeOutBack', 'easeInOutBack',\n  'easeInElastic', 'easeOutElastic', 'easeInOutElastic',\n  'easeInBounce', 'easeOutBounce', 'easeInOutBounce',\n];\n\nconst easingRegex = new RegExp(`(['\"\\`])(${EASING_NAMES.join('|')})\\\\1`, 'g');\ncombinedSceneCode = combinedSceneCode.replace(easingRegex, '$2');\ncombinedSceneCode = combinedSceneCode.replace(/<Layout\\s+(?![^>]*\\blayout\\b)/g, '<Layout layout ');\ncombinedSceneCode = combinedSceneCode.replace(/<Rect\\s+(?![^>]*\\blayout\\b)(?=[^>]*\\bpadding(?:Top|Bottom|Left|Right)?=)/g, '<Rect layout ');\ncombinedSceneCode = combinedSceneCode.replace(\n  /^(\\s*)(?!yield\\b|return\\b|const\\b|let\\b|var\\b)([a-zA-Z0-9_]+\\(\\)\\.[a-zA-Z0-9_.()]+\\([^;\\n]+,\\s*[0-9.]+\\s*(?:,\\s*[a-zA-Z0-9_]+\\s*)?\\);)/gm,\n  '$1yield* $2'\n);\n\nconst allBodyCode = `${cleanSharedCode}\\n\\n${combinedSceneCode}`;\n\n// 3. Expanded Import Resolver\nconst KNOWN_CORE = new Set([\n  'makeProject', 'Reference', 'ReferenceArray', 'SignalValue', 'SimpleSignal',\n  'PossibleVector2', 'PossibleColor', 'all', 'chain', 'sequence', 'delay',\n  'waitFor', 'waitUntil', 'loop', 'loopFor', 'loopUntil', 'range', 'createRef',\n  'createRefArray', 'createSignal', 'createComputed', 'ThreadGenerator',\n  'slideTransition', 'fadeTransition', 'zoomInTransition', 'zoomOutTransition',\n  'Direction', 'Origin', 'BBox', 'Vector2', 'Color', 'Spacing', 'tween', 'map',\n  'clamp', 'spawn', 'join', 'cancel', 'useDuration', 'useTime',\n  ...EASING_NAMES,\n]);\n\nconst KNOWN_2D = new Set([\n  'makeScene2D', 'View2D', 'Node', 'NodeProps', 'Rect', 'RectProps',\n  'Circle', 'CircleProps', 'Line', 'LineProps', 'Txt', 'TxtProps',\n  'Img', 'ImgProps', 'Layout', 'LayoutProps', 'Gradient', 'Icon', 'IconProps',\n  'Spline', 'SplineProps', 'Polygon', 'PolygonProps', 'Path', 'PathProps',\n  'Bezier', 'QuadBezier', 'CubicBezier', 'Grid', 'GridProps', 'Latex',\n  'Camera', 'CameraProps', 'Stage', 'Code', 'CodeProps', 'Shape', 'ShapeProps',\n]);\n\nconst coreSet = new Set(['makeProject']);\nconst twoDSet = new Set(['makeScene2D']);\n\nconst rawCore = [\n  ...(blueprint.sharedCoreImports || []),\n  ...sceneItems.flatMap((s) => s.coreImports || []),\n];\nconst rawTwoD = [\n  ...(blueprint.sharedTwoDImports || []),\n  ...sceneItems.flatMap((s) => s.twoDImports || []),\n];\n\nfor (const sym of [...rawCore, ...rawTwoD]) {\n  if (KNOWN_CORE.has(sym) && new RegExp(`(?<!\\\\.)\\\\b${sym}\\\\b`).test(allBodyCode)) {\n    coreSet.add(sym);\n  }\n  if (KNOWN_2D.has(sym) && new RegExp(`\\\\b${sym}\\\\b`).test(allBodyCode)) {\n    twoDSet.add(sym);\n  }\n}\n\nfor (const sym of KNOWN_CORE) {\n  if (new RegExp(`(?<!\\\\.)\\\\b${sym}\\\\b`).test(allBodyCode)) coreSet.add(sym);\n}\nfor (const sym of KNOWN_2D) {\n  if (new RegExp(`\\\\b${sym}\\\\b`).test(allBodyCode)) twoDSet.add(sym);\n}\n\n// 4. Build Scene Registration & `makeProject` block\nlet playbackSection = '';\nlet scenesArrayLiteral = '[]';\n\nif (blueprint.architectureMode === 'single_scene_beats') {\n  twoDSet.add('View2D');\n  const beatCalls = sceneItems\n    .map((s) => `  yield* ${s.functionName}(view);`)\n    .join('\\n');\n\n  playbackSection = `\nconst masterScene = makeScene2D(${JSON.stringify(\n    (blueprint.projectTitle || 'generated-video')\n      .toLowerCase()\n      .replace(/[^a-z0-9]+/g, '-')\n  )}, function* (view) {\n  view.fill(${JSON.stringify(blueprint.palette?.bgCanvas || '#080B0A')});\n${beatCalls}\n});`;\n  scenesArrayLiteral = '[masterScene]';\n} else {\n  const sceneVars = sceneItems.map((s) => s.functionName).join(', ');\n  scenesArrayLiteral = `[${sceneVars}]`;\n}\n\nconst canvas = blueprint.canvas || normalizedInput.canvas;\n\n// 5. Build dynamic Google Fonts Loader\nconst rawFonts = [\n  normalizedInput.font?.header || 'Inter',\n  normalizedInput.font?.body || 'Roboto',\n];\n\nconst uniqueFonts = [...new Set(rawFonts.map((f) => f.trim()).filter(Boolean))];\nconst fontFamiliesParam = uniqueFonts\n  .map((name) => `family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@400;500;600;700;800;900`)\n  .join('&');\n\nconst googleFontsUrl = `https://fonts.googleapis.com/css2?${fontFamiliesParam}&display=swap`;\n\nconst fontLoaderSnippet = `\n// ============================================================================\n// DYNAMIC GOOGLE FONTS LOADER\n// ============================================================================\nif (typeof document !== 'undefined') {\n  const fontUrl = ${JSON.stringify(googleFontsUrl)};\n  if (!document.querySelector(\\`link[href=\"\\${fontUrl}\"]\\`)) {\n    const link = document.createElement('link');\n    link.rel = 'stylesheet';\n    link.href = fontUrl;\n    document.head.appendChild(link);\n  }\n  ${uniqueFonts\n    .map(\n      (f) =>\n        `['400', '600', '700', '900'].forEach((w) => document.fonts.load(\\`\\${w} 48px ${JSON.stringify(f)}\\`));`\n    )\n    .join('\\n  ')}\n}\n`;\n\nconst projectTsx = `import {\n  ${Array.from(coreSet).sort().join(',\\n  ')},\n} from '@revideo/core';\nimport {\n  ${Array.from(twoDSet).sort().join(',\\n  ')},\n} from '@revideo/2d';\n${fontLoaderSnippet}\n// ============================================================================\n// SHARED ARCHITECT SETUP & HELPERS\n// ============================================================================\n${cleanSharedCode}\n\n// ============================================================================\n// SCENES\n// ============================================================================\n${combinedSceneCode}\n${playbackSection}\n\n// ============================================================================\n// PROJECT EXPORT\n// ============================================================================\nexport default makeProject({\n  scenes: ${scenesArrayLiteral},\n  settings: {\n    shared: {\n      size: {x: ${canvas.width}, y: ${canvas.height}},\n    },\n    rendering: {\n      exporter: {\n        name: '@revideo/core/ffmpeg',\n        options: {\n          format: 'mp4',\n        },\n      },\n    },\n  },\n});\n`;\n\n// 6. Static Validation Guardrails\nconst errors = [];\n\nconst openBraces = (projectTsx.match(/\\{/g) || []).length;\nconst closeBraces = (projectTsx.match(/\\}/g) || []).length;\nif (openBraces !== closeBraces) {\n  errors.push(`Unbalanced curly braces: ${openBraces} '{' vs ${closeBraces} '}'`);\n}\n\nconst openParens = (projectTsx.match(/\\(/g) || []).length;\nconst closeParens = (projectTsx.match(/\\)/g) || []).length;\nif (openParens !== closeParens) {\n  errors.push(`Unbalanced parentheses: ${openParens} '(' vs ${closeParens} ')'`);\n}\n\nif (/<Audio\\b/i.test(projectTsx)) {\n  errors.push('Forbidden <Audio> tag detected in generated code.');\n}\n\nif (/(?<!\\bArray)\\.from\\s*\\(/.test(combinedSceneCode)) {\n  errors.push('Invalid `.from()` tween chain detected; set initial values in JSX props or before animating.');\n}\n\nconst unyieldedTween = /^\\s*(?!yield\\b|return\\b|const\\b|let\\b|var\\b)[a-zA-Z0-9_]+\\(\\)\\.[a-zA-Z0-9_.()]+\\([^;\\n]+,\\s*[0-9.]+\\s*(?:,\\s*[a-zA-Z0-9_]+\\s*)?\\);/m;\nif (unyieldedTween.test(combinedSceneCode)) {\n  errors.push('Detected an un-yielded animation tween call (missing `yield` or `yield*`).');\n}\n\nif (sceneItems.length === 0) {\n  errors.push('No scenes were produced by the scene loop.');\n}\n\nif (/\\)\\.(?:padding|margin)(?:Top|Bottom|Left|Right)\\s*\\(/.test(combinedSceneCode)) {\n  errors.push('Invalid directional padding/margin tween method detected (use compound `.padding([t, r, b, l], ...)` or `.margin([t, r, b, l], ...)` instead).');\n}\n\n// 7. Build Timestamped Voiceover Payload (empty array when voice === 'no')\nconst voiceover = normalizedInput.voice === 'no'\n  ? []\n  : (blueprint.scenes || []).map((s) => ({\n      sceneIndex: s.sceneIndex,\n      startTime: s.startTime,\n      endTime: s.endTime,\n      duration: s.duration,\n      text: s.voiceoverScript,\n    }));\n\n// 8. Build Kie.ai Suno V5 Music Prompt Payload\nconst musicPrompt = normalizedInput.music === 'yes'\n  ? {\n      positive_prompt: blueprint.musicPrompt?.positive_prompt || '',\n      negative_prompt: blueprint.musicPrompt?.negative_prompt || '',\n      music_style: blueprint.musicPrompt?.music_style || '',\n    }\n  : {\n      positive_prompt: '',\n      negative_prompt: '',\n      music_style: '',\n    };\n\nreturn [{\n  json: {\n    valid: errors.length === 0,\n    errors,\n    projectTsx,\n    voiceover,\n    musicPrompt,\n    metadata: {\n      projectTitle: blueprint.projectTitle,\n      architectureMode: blueprint.architectureMode,\n      language: normalizedInput.language,\n      aspectRatio: normalizedInput.aspectRatio,\n      resolution: canvas,\n      totalDuration: blueprint.totalDuration,\n      sceneCount: sceneItems.length,\n      voice: normalizedInput.voice,\n      music: normalizedInput.music,\n      pace: normalizedInput.pace,\n    },\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -112
+      ],
+      "id": "d90684de-aeb3-4b56-ba54-c66339d0fd9b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "projectTsx",
+        "binaryPropertyName": "project",
+        "options": {
+          "encoding": "utf8",
+          "fileName": "=explainer-agent-project-{{ $('Prepare Data').item.json.agent_id }}.tsx"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1408,
+        -112
+      ],
+      "id": "c155689b-08ab-4bbe-9c64-ef419986a10c",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "={{ $vars.CLOUDFLARE_R2_BUCKET }}",
+        "fileName": "=explainerAgentResult/explainerAgentResult-{{ $('Prepare Data').item.json.agent_id }}-Project.tsx",
+        "binaryPropertyName": "project",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.s3",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -112
+      ],
+      "id": "f637147a-9af6-4575-8873-de0620d301bd",
+      "name": "Upload project file",
+      "credentials": {
+        "s3": {
+          "id": "AIXo2wxUCjaHKlfc",
+          "name": "SF - R2 Cloudflare Storage"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "qfmVsw36Fb7dBFwE",
+          "mode": "list",
+          "cachedResultName": "Explainer Agent Data",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/qfmVsw36Fb7dBFwE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "agent_id",
+              "keyValue": "={{ $json.agent_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2000,
+        -112
+      ],
+      "id": "31fa7387-3348-4012-ae38-166bb69fcd62",
+      "name": "Delete row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "qfmVsw36Fb7dBFwE",
+          "mode": "list",
+          "cachedResultName": "Explainer Agent Data",
+          "cachedResultUrl": "/projects/0Cpv1rjP8dogQgcy/datatables/qfmVsw36Fb7dBFwE"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "agent_id": "={{ $('Prepare Data Table').item.json.agent_id }}",
+            "data": "={{ $('Prepare Data Table').item.json.toJsonString() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "agent_id",
+              "displayName": "agent_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "data",
+              "displayName": "data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2208,
+        -112
+      ],
+      "id": "bd15eaa7-7acc-4a2e-9a7a-c1332eb350c0",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  project_file:  \"https://assets.synergizeflow.com/explainerAgentResult/explainerAgentResult-\"+$('Prepare Data').first().json.agent_id+\"-Project.tsx\",\n  agent_id: $('Prepare Data').first().json.agent_id,\n  domain: $('Prepare Data').first().json.domain,\n  license: $('Prepare Data').first().json.license,\n  language: $('Prepare Data').first().json.language,\n  audio: {\n    voice: {\n      use_voice: $('Prepare Data').first().json.voice,\n      subtitle:$('Prepare Data').first().json.subtitle,\n      model: $('Prepare Data').first().json.voice_model,\n      style: $('Prepare Data').first().json.voice_style,\n      scenes: $('Agent').first().json.output.scenes\n    },\n    use_music: $('Prepare Data').first().json.music,\n    music: $('Agent').first().json.output.musicPrompt\n  },\n  resolution: $('Input Normalizer').first().json.canvas,\n  webhook: $('Prepare Data').first().json.webhook,\n  payload: $('Webhook').first().json.body,\n  attempt: $('Webhook').first().json.body.attempt ? $('Webhook').first().json.body.attempt : 1 \n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -112
+      ],
+      "id": "92e92226-a4a9-4529-bdb2-5ad161ba6b42",
+      "name": "Prepare Data Table"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://213.239.213.236:4000/render",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "a1db0192c8507cf4639f9da56c2fa5f5f2729abd16a4ab239fd16f59445a8b89"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "id",
+              "value": "={{ $json.agent_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2416,
+        -112
+      ],
+      "id": "b815cfbb-0fdf-4119-8d2b-d32a94cf0718",
+      "name": "Render Revideo Server",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "E6O6sU8TuKExch2P",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/E6O6sU8TuKExch2P",
+          "cachedResultName": "SynergizeFlow.v2 — Explainer Agent - Generate Asset Image v3"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        0
+      ],
+      "id": "6d274d14-5046-446b-91e5-04380f5d343e",
+      "name": "Call generate assets"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  output: $input.first().json.output,\n  normalizer: $('Input Normalizer').first().json\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "5189c2ab-a584-4dcf-a6a7-1fed4567b784",
+      "name": "Prepare Assets"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Normalizer": {
+      "main": [
+        [
+          {
+            "node": "Prepare Agent 1 Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get token": {
+      "main": [
+        [
+          {
+            "node": "Prepare Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Data": {
+      "main": [
+        [
+          {
+            "node": "Process Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Data": {
+      "main": [
+        [
+          {
+            "node": "Input Normalizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Agent 1 Prompt": {
+      "main": [
+        [
+          {
+            "node": "Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Agent 2 Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Agent 2 Prompt": {
+      "main": [
+        [
+          {
+            "node": "Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload project file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload project file": {
+      "main": [
+        [
+          {
+            "node": "Prepare Data Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s)": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Data Table": {
+      "main": [
+        [
+          {
+            "node": "Delete row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Render Revideo Server",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Assets": {
+      "main": [
+        [
+          {
+            "node": "Call generate assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call generate assets": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "triggerCount": 1,
+  "versionId": "30c46743-576d-4c48-827b-86ab288090ee",
+  "owner": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "parentFolderId": "rec1ApmFA9ZDfEqR",
+  "isArchived": false
+}

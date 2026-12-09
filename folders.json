@@ -223,6 +223,14 @@
       "homeProjectId": "0Cpv1rjP8dogQgcy",
       "createdAt": "2026-09-16T11:33:06.152Z",
       "updatedAt": "2026-09-16T11:33:06.152Z"
+    },
+    {
+      "id": "rec1ApmFA9ZDfEqR",
+      "name": "Explainer Agent v3",
+      "parentFolderId": "EU3LkrzkjMEbKN3L",
+      "homeProjectId": "0Cpv1rjP8dogQgcy",
+      "createdAt": "2026-11-18T04:23:31.797Z",
+      "updatedAt": "2026-11-18T04:23:31.797Z"
     }
   ]
 }

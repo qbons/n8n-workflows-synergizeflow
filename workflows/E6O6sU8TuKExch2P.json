@@ -1,0 +1,522 @@
+{
+  "id": "E6O6sU8TuKExch2P",
+  "name": "Explainer Agent - Generate Asset Image v3",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        112,
+        16
+      ],
+      "id": "ffd3d5cf-c940-474c-8613-43f3d927544e",
+      "name": "Called by generator"
+    },
+    {
+      "parameters": {
+        "jsCode": "const blueprint = $input.first().json.output;\nconst normalizedInput = $input.first().json.normalizer;\n\nconst validSourceUrls = new Set(\n  (normalizedInput.images || [])\n    .map((img) => (typeof img === 'string' ? img : img?.url))\n    .filter(Boolean)\n);\n\nconst rawJobs = Array.isArray(blueprint.imageJobs) ? blueprint.imageJobs.slice(0, 5) : [];\n\nif (rawJobs.length === 0) {\n  return [{\n    json: {\n      hasJobs: false,\n    },\n  }];\n}\n\nreturn rawJobs.map((job, idx) => {\n  const assetId = job.assetId || `gen_${idx + 1}`;\n  const isEdit = job.mode === 'edit' && validSourceUrls.has(job.sourceImageUrl);\n\n  const inputPayload = {\n    prompt: job.prompt,\n    aspect_ratio: job.aspectRatio || normalizedInput.aspectRatio || '16:9',\n    resolution: '1K',\n    background: 'auto',\n  };\n\n  if (isEdit) {\n    inputPayload.input_urls = [job.sourceImageUrl];\n  }\n\n  return {\n    json: {\n      hasJobs: true,\n      assetId,\n      mode: isEdit ? 'edit' : 'generate',\n      taskPayload: {\n        model: isEdit\n          ? 'gpt-image-2-5-flare-image-to-image'\n          : 'gpt-image-2-5-flare-text-to-image',\n        input: inputPayload,\n      },\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        16
+      ],
+      "id": "832e3c9f-e72e-477e-9d02-6110b83384c4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e693073f-e1b2-4f63-9e98-524e202ef246",
+              "leftValue": "={{ $json.hasJobs }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        560,
+        16
+      ],
+      "id": "03903b06-f744-4ac8-86d2-cf070dcd9d4d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  output: $('Called by generator').first().json.output\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        256
+      ],
+      "id": "7082bc0b-303b-474c-be9e-c5c69e24e5f7",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        912,
+        0
+      ],
+      "id": "ecbe5ef8-5952-47ca-8c7c-2f6a0be0ec52",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.taskPayload.toJsonString() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1072,
+        96
+      ],
+      "id": "6a2d9276-4d60-4823-b5bc-4abb95639aa7",
+      "name": "Generate Image no assets",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SFhjYsXsyVcRhxXr",
+          "name": "SF - KIE AI"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1296,
+        80
+      ],
+      "id": "599b35de-8cc0-47b3-894b-9e860f6c852a",
+      "name": "Wait",
+      "webhookId": "b2e0871c-5a3b-4533-9714-75e6036d0fee"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "success",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "20e792ec-9302-4827-8214-f00f32932939"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "go"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d552b06d-35df-4e5e-9308-6248dddd0aec",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0c6c74e4-a30b-42d1-8ca0-0342c0ab8489",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "fail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "error"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c2af27be-dc33-4e8d-9935-84070f2dde02",
+                    "leftValue": "={{ $json.data.state }}",
+                    "rightValue": "generating",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "generating"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1680,
+        32
+      ],
+      "id": "0e5ce031-5950-42ee-b3e9-7950d8542627",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "errorMessage": "kie_ai_error"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2000,
+        112
+      ],
+      "id": "1f19986f-ce54-44ed-a57e-2978c566c595",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1984,
+        320
+      ],
+      "id": "69f10c8d-cc41-49bc-b5b0-60c56224bc3c",
+      "name": "Wait1",
+      "webhookId": "741eb1b7-dd53-499c-9138-01aa2ed2167d"
+    },
+    {
+      "parameters": {
+        "jsCode": "let data = $('Get Image Status').first().json.data;\nlet result = JSON.parse(data.resultJson).resultUrls[0];\nreturn {\n  assetId: $('Loop Over Items').first().json.assetId,\n  img_url: result\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        -240
+      ],
+      "id": "1aa9d1f7-e49b-4034-847d-66137e806742",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/api/v1/jobs/recordInfo?taskId={{ $json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1488,
+        80
+      ],
+      "id": "e6a00764-3669-4249-ba8c-6d58b8f90928",
+      "name": "Get Image Status",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SFhjYsXsyVcRhxXr",
+          "name": "SF - KIE AI"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "images",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -272
+      ],
+      "id": "fa6230ce-3342-4948-b89c-9be3cd137385",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const blueprint = $('Called by generator').first().json.output;\nconst normalizedInput = $('Called by generator').first().json.normalizer;\n\nconst validExistingUrls = new Set(\n  (normalizedInput.images || [])\n    .map((img) => (typeof img === 'string' ? img : img?.url))\n    .filter(Boolean)\n);\n\n// Build lookup map { gen_1: \"https://...\", ... } from aggregated images array\nconst aggregatedImages = Array.isArray($input.first().json.images)\n  ? $input.first().json.images\n  : [];\n\nconst generatedMap = {};\nfor (const item of aggregatedImages) {\n  const url = item?.img_url || item?.imageUrl || item?.url;\n  if (item?.assetId && url) {\n    generatedMap[item.assetId] = url;\n  }\n}\n\n// Resolve every scene's assignedImages to concrete, valid URLs\nconst resolvedScenes = (blueprint.scenes || []).map((scene) => {\n  const resolvedAssigned = (scene.assignedImages || [])\n    .map((img) => {\n      if (img.sourceType === 'generated' && generatedMap[img.assetId]) {\n        return {\n          url: generatedMap[img.assetId],\n          title: img.title,\n          placementNote: img.placementNote,\n        };\n      }\n      if (img.sourceType === 'existing' && validExistingUrls.has(img.url)) {\n        return {\n          url: img.url,\n          title: img.title,\n          placementNote: img.placementNote,\n        };\n      }\n      return null;\n    })\n    .filter(Boolean);\n\n  return {\n    ...scene,\n    assignedImages: resolvedAssigned,\n  };\n});\n\nreturn {\n  output: {\n    ...blueprint,\n    scenes: resolvedScenes,\n    generatedAssets: generatedMap,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -272
+      ],
+      "id": "1e7c742f-211a-4c86-b834-183eae03afd1",
+      "name": "Code in JavaScript3"
+    }
+  ],
+  "connections": {
+    "Called by generator": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Image no assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image no assets": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get Image Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Get Image Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image Status": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "triggerCount": 0,
+  "versionId": "7c5b7998-afdf-40d0-9977-025810f41a8e",
+  "owner": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "parentFolderId": "rec1ApmFA9ZDfEqR",
+  "isArchived": false
+}

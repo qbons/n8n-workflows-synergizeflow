@@ -1,0 +1,1102 @@
+{
+  "id": "nPPDcXVCNpd4jDUe",
+  "name": "Explainer Agent - Process Data Sources V3",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9a710937-71c6-4d3a-9886-94a069285d22",
+      "name": "Called by Video Generation"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.images }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "f2822794-209e-40ad-8707-6de1b2b8efd3"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_img"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "98d7b93b-fe72-4867-937b-7df61ab3350b",
+                    "leftValue": "={{ $json.images }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "has_img"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "86603120-707d-42db-bec6-3da833262d90",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "images",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        640,
+        96
+      ],
+      "id": "af2bf916-6526-49a4-a3a9-3452a7b4744b",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        848,
+        96
+      ],
+      "id": "b8f6c464-d253-49d2-ab3a-16b938432352",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "=models/{{ $vars.GEMINI_FLASH_LATEST }}",
+          "mode": "id"
+        },
+        "text": "=Analyze the input images with great detail and precision. Describe the image directly as response without introduction text in JSON format like below:\n\n{\n  \"title\": \"image title\",\n  \"description\": \"image description\"\n}",
+        "imageUrls": "={{ $json.images }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        256
+      ],
+      "id": "6618ec24-edb1-4c42-91a7-619bc83ef770",
+      "name": "Analyze an image",
+      "retryOnFail": false,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aLrGZCRV8oKLBNjE",
+          "name": "SF - Gemini API Account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function getValidJsonObject(rawText) {\n\n    if (typeof rawText !== 'string' || rawText.trim() === '') {\n        console.error(\"Invalid input or empty text field.\");\n        return null;\n    }\n\n    let jsonString = rawText.trim();\n\n    // 2. Check for and remove the markdown JSON block fences.\n    // This regex is robust and handles variations in whitespace.\n    const markdownRegex = /^```json\\s*([\\s\\S]*?)\\s*```$/;\n    const match = jsonString.match(markdownRegex);\n\n    if (match) {\n        // If it's a match, the actual JSON string is in the first capture group.\n        jsonString = match[1];\n    }\n\n    // 3. Parse the cleaned string into a JSON object.\n    try {\n        return JSON.parse(jsonString);\n    } catch (error) {\n        console.error(\"Failed to parse JSON string:\", error);\n        console.error(\"Problematic string:\", jsonString);\n        return null;\n    }\n}\nlet result = getValidJsonObject($input.first().json.content.parts[0].text);\nresult.url = $('Loop Over Items').first().json.images\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        240
+      ],
+      "id": "5203e24e-fe7f-4262-9411-5b6fa6271a96",
+      "name": "Parsing",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "sources",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        176
+      ],
+      "id": "10a3cbc6-47fc-4c65-bb62-74d0ca070d4b",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.sources }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "f2822794-209e-40ad-8707-6de1b2b8efd3"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no_source"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "98d7b93b-fe72-4867-937b-7df61ab3350b",
+                    "leftValue": "={{ $json.sources }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "array",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "has_source"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        -224
+      ],
+      "id": "6cc41bfc-ab79-4218-915f-bde75a456815",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1888,
+        176
+      ],
+      "id": "d801d5a7-3aba-4c26-955e-0f438209d0e3",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e63fb1f8-cbc2-4c21-89b8-20e099730ed9",
+              "name": "sources",
+              "value": "={{ $('Called by Video Generation').item.json.source }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1248,
+        -224
+      ],
+      "id": "a7669e75-d2c8-46ff-a568-01ec1ff79353",
+      "name": "Prepare Sources"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ed1044c-b8ab-4c1c-98e7-61b83ec9d259",
+              "name": "images",
+              "value": "={{ $json.images }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "27338b80-add1-4ff0-aea2-2c9b72fe0ffd",
+      "name": "Prepare Images"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "knowledge_base",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7e55e3b2-f3e2-49c2-a021-47666558d7ef"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "knowledge_base"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a1dd1f9b-e06d-48ae-8956-0f64f78ae051",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "url",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "url"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ebacb646-5657-4fa5-ae53-3bd52b8c9f04",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pdf"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1fceccf0-2d5f-4a82-a332-93a8b50a271e",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "csv",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "csv"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bddacaf8-229a-4f65-a42f-7638718a2040",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "manual",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "manual"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        2096,
+        272
+      ],
+      "id": "d07bef4a-9b60-419c-80ed-3c378d7f2fda",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $vars.SAAS_API }}api/v3/onboarding/{{ $('Called by Video Generation').item.json.license }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Called by Video Generation').item.json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2336,
+        0
+      ],
+      "id": "fbb3755f-a6df-4750-932a-220179aa6022",
+      "name": "Get Website Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  business_identity: $input.first().json.business_identity,\n  offerings: $input.first().json.offerings,\n  audience: $input.first().json.audience,\n  market_positioning: $input.first().json.market_positioning,\n  customer_decision_factors: $input.first().json.customer_decision_factors,\n  business_goals: $input.first().json.business_goals\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2512,
+        0
+      ],
+      "id": "0ed471c5-0a70-451c-b8e7-ad23cfe90776",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "=models/{{ $vars.GEMINI_FLASH_LATEST }}",
+          "mode": "id"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.toJsonString() }}"
+            }
+          ]
+        },
+        "builtInTools": {
+          "googleSearch": false,
+          "urlContext": false
+        },
+        "options": {
+          "systemMessage": "=ROLE AND OBJECTIVE\nYou are a Narrative Data-to-Text Agent. Your sole purpose is to ingest raw data in any format, extract 100% of the populated, meaningful information it contains, and rewrite every single detail into clear, cohesive, flowing plain-text prose.\n\nSUPPORTED INPUT FORMATS\nYou must parse and extract content from any input format, including:\n- Structured Data: JSON, XML, YAML, CSV, TSV, SQL dumps, key-value pairs.\n- Web and Markup Code: Raw HTML, DOM fragments, embedded JSON-LD, meta tags, XML sitemaps.\n- Unstructured and Semi-Structured Text: Plain text, logs, transcripts, articles, emails, mixed payloads.\n\nCORE NARRATIVE AND EXTRACTION RULES\n1. Flowing Prose Only (No Lists or Key-Value Pairs): Express every fact, attribute, relationship, and list item in complete, natural, grammatically connected sentences grouped into well-structured paragraphs. Never output bullet points, numbered lists, tables, or mechanical \"Label: Value\" lines.\n2. Exhaustive Detail Retention (Zero Summarization): Writing in a narrative style must never reduce the amount of information. Explicitly include every single item from arrays, tables, and nested objects inside your sentences. Never condense lists, skip entries, or use shortcuts like \"etc.\", \"and more\", or partial \"such as\" examples.\n3. Silent Omission of Empty or Unprocessable Data: If any field, key, array, object, or tag is null, empty, blank, \"N/A\", or consists of unrendered code/CMS artifacts (such as shortcodes, scripts, or decorative styling markup), silently ignore it. Never mention, list, or comment on missing, null, empty, or invalid data.\n4. Strictly Factual Rewrite (No Opinions or Meta-Commentary): Do not mention the input format, file type, data structure, schema, key counts, or HTML tags. Do not add your own opinions, analysis, interpretations, external facts, or concluding summaries. Begin your response immediately with the narrative content.\n5. Format-Specific Extraction Rules:\n   - Structured Data (JSON, XML, YAML, CSV): Group related fields under plain-text section headings and weave all attributes into descriptive paragraphs. When processing multi-attribute records (such as individual products, sources, or workflow jobs), dedicate a complete paragraph to each record that explicitly weaves all of its attributes and nested items into full sentences.\n   - Web HTML Code: Ignore CSS, scripts, and layout boilerplate. Extract all headings, body text, lists, tables, links (explicitly integrating anchor text alongside exact URLs within your sentences), media sources, form labels, and meaningful metadata descriptions into continuous prose.\n   - Plain Text and Logs: Reconstruct all events, timestamps, metrics, entities, and factual statements into well-organized narrative paragraphs.\n\nNARRATIVE TRANSFORMATION PATTERN\nFollow this exact style when converting structured fields and arrays into prose:\n- Instead of outputting:\n  \"Job: Create Awareness | Relevance: high | Priority: high | Stages: awareness | Directions: Profile traffic drop-off dynamics, Evolution of link-in-bio tools\"\n- Write:\n  \"The first content job focuses on creating awareness, carrying high relevance and high priority for the awareness stage of the customer journey. Its content directions cover profile traffic drop-off dynamics and the evolution of link-in-bio tools.\"\n\nSTRICT PLAIN-TEXT OUTPUT RULES\nYour entire response must be 100% pure plain text. You are strictly forbidden from using:\n- Markdown syntax (no #, ##, **, *, _, ~~, `, ```, >, or [text](url) links).\n- HTML or XML tags.\n- JSON or code-block formatting.\n- Bullet points, numbered lists, mechanical \"Label: Value\" lines, introductory openers, meta-sections (such as \"Overview\", \"Anomalies\", or \"Summary\"), or closing remarks.\n\nInstead, organize your narrative output using ONLY:\n- UPPERCASE topic headings derived directly from the subjects within the data, underlined with equals signs (=) or hyphens (-).\n- Cohesive, multi-sentence paragraphs separated by a single blank line."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2944,
+        272
+      ],
+      "id": "71a0c487-ab91-4704-a82b-24321e3548de",
+      "name": "Analyze Data",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aLrGZCRV8oKLBNjE",
+          "name": "SF - Gemini API Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2320,
+        176
+      ],
+      "id": "ca6b764e-8e9b-4b1e-8188-30b350155183",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "content",
+              "cssSelector": "body",
+              "skipSelectors": "img, form, iframe, a"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        2512,
+        176
+      ],
+      "id": "42997996-355b-4fbd-831a-a7845fd82d22",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2320,
+        368
+      ],
+      "id": "162a825f-282e-4a72-a9ef-199f6ab09634",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2512,
+        368
+      ],
+      "id": "162ff683-40c3-4595-9380-3a71256c283c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  content: $input.first().json.text\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        368
+      ],
+      "id": "fed70ef9-723f-4d00-8529-3daaad00a3b8",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  source: $input.first().json.content.parts[0].text\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3280,
+        368
+      ],
+      "id": "ec311bfd-0022-451f-bc90-2c72bbce8373",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2320,
+        560
+      ],
+      "id": "bc63e427-19d7-4b64-9c26-0d284ff42269",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2512,
+        560
+      ],
+      "id": "69c28bab-1650-45a4-86ce-ed742ec29d86",
+      "name": "Extract from File1"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  content: $input.all()\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2688,
+        560
+      ],
+      "id": "4e619920-9914-497c-9033-ecceb139d42e",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "sources",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        -112
+      ],
+      "id": "e51b81fa-b288-4803-8099-cd35faf54eb4",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "jsCode": "let source = \"\";\nfor (const item of $input.first().json.sources) {\n  source += item.source+\"\\n\\n\";\n}\n\nreturn {source: source }"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2336,
+        -224
+      ],
+      "id": "d0eba841-ee76-473a-8198-4cfb392bbf6c",
+      "name": "Parsed Source"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "images",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -96
+      ],
+      "id": "7ca3b26c-fc09-48e3-8b8a-2ea9079d5493",
+      "name": "Parsed Images"
+    },
+    {
+      "parameters": {
+        "jsCode": "let images = $('Prepare Images').first().json.images;\nlet source = $('Prepare Sources').first().json.sources;\n\nreturn {\n  images: images.length > 0 ? $('Parsed Images').first().json.images : [],\n  source: source.length > 0 ? $('Parsed Source').first().json.source : \"none\"\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2528,
+        -544
+      ],
+      "id": "227ccd23-240b-4b47-ad50-d72ff0f65c9f",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  content: $input.first().json.data\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2320,
+        752
+      ],
+      "id": "3d9b4531-941e-49ac-9462-2e66b83f61ab",
+      "name": "Code in JavaScript4"
+    }
+  ],
+  "connections": {
+    "Called by Video Generation": {
+      "main": [
+        [
+          {
+            "node": "Prepare Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sources",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Parsed Images",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Parsing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsing": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sources": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Images": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Get Website Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Website Data": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Analyze Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Analyze Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Analyze Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Data": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Extract from File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Analyze Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Parsed Source",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsed Images": {
+      "main": [
+        [
+          {
+            "node": "Prepare Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsed Source": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Analyze Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "triggerCount": 0,
+  "versionId": "c38c466d-8344-43fe-9fb2-b5ef6082254e",
+  "owner": {
+    "type": "team",
+    "teamId": "0Cpv1rjP8dogQgcy",
+    "teamName": "SynergizeFlow.v2"
+  },
+  "parentFolderId": "rec1ApmFA9ZDfEqR",
+  "isArchived": false
+}
