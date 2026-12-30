@@ -255,9 +255,9 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-4-hydrogen",
+        "modelName": "models/gemini-4-carbon",
         "options": {
-          "maxOutputTokens": 16384,
+          "maxOutputTokens": 20000,
           "temperature": 1
         }
       },
@@ -357,9 +357,9 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-4-hydrogen",
+        "modelName": "models/gemini-4-carbon",
         "options": {
-          "maxOutputTokens": 16384,
+          "maxOutputTokens": 20000,
           "temperature": 1
         }
       },
@@ -586,6 +586,10 @@
             {
               "name": "id",
               "value": "={{ $json.agent_id }}"
+            },
+            {
+              "name": "type",
+              "value": "={{ $vars.N8N_TYPE }}"
             }
           ]
         },
@@ -916,7 +920,7 @@
     "availableInMCP": false
   },
   "triggerCount": 1,
-  "versionId": "30c46743-576d-4c48-827b-86ab288090ee",
+  "versionId": "d0d98e7c-b113-471d-aa98-0e1734b0c67f",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",

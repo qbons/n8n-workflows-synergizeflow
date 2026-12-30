@@ -84,7 +84,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let response = \"\";\nlet model = $('Edit Fields').first().json.model;\nif(model == 'gemini'){\n  response = $input.first().json.candidates[0].content.parts[0].text\n}else if(model == 'chatgpt'){\n  let rawResponse = JSON.parse($input.first().json.data);\n  response = rawResponse.choices[0].message.content\n}else if(model == 'claude'){\n  let rawResponse = JSON.parse($input.first().json.data);\n  response = rawResponse.content[0].text;\n}else if(model == 'grok'){\n  function cleanupMarkdownHtml(markdownText) {\n  // Matches ```html (case-insensitive) at the start and ``` at the end, \n  // removing them while capturing everything inside.\n    return markdownText.replace(/^```html\\s*([\\s\\S]*?)\\s*```$/i, '$1').trim();\n  }\n  response = cleanupMarkdownHtml($input.first().json.output[0].content[0].text);\n}\nlet data = {\n  response: response,\n  competitors: $('Model Looping').first().json.competitors,\n  company: $('Model Looping').first().json.company,\n  brand: $('Model Looping').first().json.brand,\n  industry: $('Model Looping').first().json.industry,\n  tone_of_voice: $('Model Looping').first().json.tone_of_voice,\n  description: $('Model Looping').first().json.description,\n  key_features: $('Model Looping').first().json.key_features,\n  persona: $('Model Looping').first().json.persona\n}\n\nreturn {\n  json: data\n}\n\n"
+        "jsCode": "let response = \"\";\nlet model = $('Edit Fields').first().json.model;\n\nif (model == 'gemini') {\n  response = $input.first().json.candidates[0].content.parts[0].text;\n} else if (model == 'chatgpt') {\n  let rawResponse = JSON.parse($input.first().json.data);\n  response = rawResponse.choices[0].message.content;\n} else if (model == 'claude') {\n  let rawResponse = JSON.parse($input.first().json.data);\n  response = rawResponse.content[0].text;\n} else if (model == 'grok') {\n  function cleanupMarkdownHtml(markdownText) {\n    // Matches ```html (case-insensitive) at the start and ``` at the end,\n    // removing them while capturing everything inside.\n    return markdownText.replace(/^```html\\s*([\\s\\S]*?)\\s*```$/i, '$1').trim();\n  }\n\n  const output = $input.first().json.output || [];\n  const messageItem = output.find(item => item.type === 'message') || output[0];\n  const rawText = messageItem?.content?.find(c => c.type === 'output_text')?.text\n    ?? messageItem?.content?.[0]?.text\n    ?? \"\";\n\n  response = cleanupMarkdownHtml(rawText);\n}\n\nlet data = {\n  response: response,\n  competitors: $('Model Looping').first().json.competitors,\n  company: $('Model Looping').first().json.company,\n  brand: $('Model Looping').first().json.brand,\n  industry: $('Model Looping').first().json.industry,\n  tone_of_voice: $('Model Looping').first().json.tone_of_voice,\n  description: $('Model Looping').first().json.description,\n  key_features: $('Model Looping').first().json.key_features,\n  persona: $('Model Looping').first().json.persona\n};\n\nreturn {\n  json: data\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -466,7 +466,7 @@
     "availableInMCP": false
   },
   "triggerCount": 0,
-  "versionId": "66f5d931-7617-41a4-926b-7af25f7c18b2",
+  "versionId": "c83733c5-3f7b-41cd-8fb1-b4ee9d193a2c",
   "owner": {
     "type": "team",
     "teamId": "0Cpv1rjP8dogQgcy",
